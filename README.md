@@ -27,15 +27,17 @@ SQL Server 2022 test container (Testcontainers, started on demand)
 
 ## Screenshots
 
-Seeded demo state: Ada has an unpaid `$1.00` fine from a late return, Grace has two active
-loans, and the page is rendering JSON straight from the procs.
+Seeded demo state: Ada has an unpaid `$3.50` fine from a late return, Grace has two active
+loans (one three days overdue), and four of the eight books are on the shelf.
 
 | Desktop | Dark mode |
 | --- | --- |
-| ![Desktop UI](docs/desktop-light.png) | ![Desktop UI in dark mode](docs/desktop-dark.png) |
+| [![Desktop UI in light mode](docs/screenshots/desktop-light.png)](docs/screenshots/desktop-light.png) | [![Desktop UI in dark mode](docs/screenshots/desktop-dark.png)](docs/screenshots/desktop-dark.png) |
 
 <p align="center">
-  <img src="docs/mobile-light.png" alt="Mobile UI" width="320">
+  <a href="docs/screenshots/mobile-light.png">
+    <img src="docs/screenshots/mobile-light.png" alt="Mobile UI in light mode" width="320">
+  </a>
 </p>
 
 ## Hard constraints
@@ -140,9 +142,6 @@ One `wwwroot/index.html`, no build step, no CDN:
 - responsive and readable in light/dark mode, with a compact catalogue list on phones.
 
 The visual system is documented in [PRODUCT.md](PRODUCT.md) and [DESIGN.md](DESIGN.md).
-Screenshots: [desktop light](docs/screenshots/desktop-light.png),
-[desktop dark](docs/screenshots/desktop-dark.png),
-[mobile light](docs/screenshots/mobile-light.png).
 
 ## Run
 
