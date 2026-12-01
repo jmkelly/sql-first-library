@@ -25,6 +25,19 @@ SQL Server 2022 test container (Testcontainers, started on demand)
         +-- dbo.usp_BorrowBook / usp_ReturnBook / usp_PayMemberFines
 ```
 
+## Screenshots
+
+Seeded demo state: Ada has an unpaid `$1.00` fine from a late return, Grace has two active
+loans, and the page is rendering JSON straight from the procs.
+
+| Desktop | Dark mode |
+| --- | --- |
+| ![Desktop UI](docs/desktop-light.png) | ![Desktop UI in dark mode](docs/desktop-dark.png) |
+
+<p align="center">
+  <img src="docs/mobile-light.png" alt="Mobile UI" width="320">
+</p>
+
 ## Hard constraints
 
 1. **No ORM, micro-ORM, or query builder.** Only `Microsoft.Data.SqlClient`.
