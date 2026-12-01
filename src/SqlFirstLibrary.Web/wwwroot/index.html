@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SQL-First Library</title>
+    <style>
+        :root {
+            color-scheme: light dark;
+            --bg: #f4f4ef;
+            --panel: #ffffff;
+            --card: #fafaf7;
+            --text: #1d1d1b;
+            --muted: #6b6b63;
+            --border: #e2e2d8;
+            --border-strong: #cfcfc3;
+            --accent: #166534;
+            --accent-hover: #14532d;
+            --accent-contrast: #ffffff;
+            --danger: #b91c1c;
+            --danger-soft: #fef2f2;
+            --success: #15803d;
+            --info: #1d4ed8;
+            --shadow: 0 1px 2px rgba(0, 0, 0, .05), 0 10px 28px rgba(0, 0, 0, .05);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #11120f;
+                --panel: #191a16;
+                --card: #1f201b;
+                --text: #efefe8;
+                --muted: #a3a399;
+                --border: #2e2f28;
+                --border-strong: #41423a;
+                --accent: #22c55e;
+                --accent-hover: #4ade80;
+                --accent-contrast: #08130b;
+                --danger: #f87171;
+                --danger-soft: #2a1515;
+                --success: #4ade80;
+                --info: #93c5fd;
+                --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 14px 36px rgba(0, 0, 0, .3);
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+            font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3, p {
+            margin: 0;
+        }
+
+        button, select {
+            font: inherit;
+        }
+
+        button {
+            border: 1px solid var(--border-strong);
+            border-radius: 8px;
+            background: var(--panel);
+            color: var(--text);
+            padding: .48rem .85rem;
+            font-size: .86rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: border-color .15s ease, background .15s ease, color .15s ease;
+        }
+
+        button:hover:not(:disabled) {
+            border-color: var(--accent);
+        }
+
+        button.primary {
+            border-color: var(--accent);
+            background: var(--accent);
+            color: var(--accent-contrast);
+        }
+
+        button.primary:hover:not(:disabled) {
+            background: var(--accent-hover);
+            border-color: var(--accent-hover);
+        }
+
+        button:disabled {
+            opacity: .42;
+            cursor: not-allowed;
+        }
+
+        button:focus-visible,
+        select:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        select {
+            border: 1px solid var(--border-strong);
+            border-radius: 8px;
+            background: var(--panel);
+            color: var(--text);
+            padding: .45rem 2rem .45rem .65rem;
+            font-size: .86rem;
+            min-width: 210px;
+            max-width: 100%;
+        }
+
+        .wrap {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 40px 20px 80px;
+        }
+
+        header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .eyebrow {
+            margin-bottom: .35rem;
+            color: var(--accent);
+            font-size: .72rem;
+            font-weight: 800;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            font-size: clamp(2rem, 4vw, 2.85rem);
+            line-height: 1.05;
+            letter-spacing: -.045em;
+        }
+
+        .lede {
+            max-width: 640px;
+            margin-top: .6rem;
+            color: var(--muted);
+            font-size: .94rem;
+        }
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: .5rem;
+            flex: none;
+            margin-top: .25rem;
+            padding: .42rem .8rem;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: var(--panel);
+            box-shadow: var(--shadow);
+            font-size: .78rem;
+            font-weight: 650;
+            white-space: nowrap;
+        }
+
+        .status::before {
+            content: "";
+            width: .52rem;
+            height: .52rem;
+            border-radius: 50%;
+            background: var(--muted);
+        }
+
+        .status.ok::before {
+            background: var(--success);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 18%, transparent);
+        }
+
+        .status.error::before {
+            background: var(--danger);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 18%, transparent);
+        }
+
+        main {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 22px;
+        }
+
+        .panel {
+            min-width: 0;
+            padding: 20px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: var(--panel);
+            box-shadow: var(--shadow);
+        }
+
+        .section-head {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        h2 {
+            font-size: 1.08rem;
+            letter-spacing: -.01em;
+        }
+
+        .hint {
+            margin-top: .2rem;
+            color: var(--muted);
+            font-size: .8rem;
+        }
+
+        .toolbar {
+            display: flex;
+            align-items: center;
+            gap: .55rem;
+            flex-wrap: wrap;
+        }
+
+        .toolbar label {
+            color: var(--muted);
+            font-size: .78rem;
+            font-weight: 650;
+        }
+
+        .book-grid,
+        .member-grid {
+            display: grid;
+            gap: 14px;
+            margin-top: 16px;
+        }
+
+        .book-grid {
+            grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
+        }
+
+        .member-grid {
+            grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+        }
+
+        .book,
+        .member {
+            display: flex;
+            flex-direction: column;
+            gap: .55rem;
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--card);
+        }
+
+        .book-top,
+        .member-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .book-title,
+        .member-name {
+            font-size: .95rem;
+            line-height: 1.3;
+            letter-spacing: -.01em;
+        }
+
+        .book-author {
+            color: var(--muted);
+            font-size: .84rem;
+        }
+
+        .book-meta {
+            color: var(--muted);
+            font-size: .72rem;
+            letter-spacing: .02em;
+        }
+
+        .book-actions {
+            margin-top: auto;
+            padding-top: .55rem;
+        }
+
+        .book-actions button {
+            width: 100%;
+        }
+
+        .member-email {
+            color: var(--muted);
+            font-size: .8rem;
+            overflow-wrap: anywhere;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: .5rem;
+            margin: .2rem 0;
+        }
+
+        .stat {
+            display: flex;
+            flex-direction: column;
+            gap: .1rem;
+            padding: .5rem .6rem;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: var(--panel);
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-size: .65rem;
+            font-weight: 700;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            font-size: .95rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .stat-value.danger {
+            color: var(--danger);
+        }
+
+        .loan-list {
+            margin: 0;
+            padding-left: 1.05rem;
+            color: var(--muted);
+            font-size: .78rem;
+        }
+
+        .loan-list li + li {
+            margin-top: .15rem;
+        }
+
+        .member > button {
+            margin-top: auto;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: .12rem .45rem;
+            border: 1px solid currentColor;
+            border-radius: 999px;
+            font-size: .67rem;
+            font-weight: 750;
+            letter-spacing: .02em;
+            line-height: 1.45;
+            white-space: nowrap;
+        }
+
+        .badge.ok {
+            color: var(--success);
+        }
+
+        .badge.danger {
+            color: var(--danger);
+        }
+
+        .badge.muted {
+            color: var(--muted);
+        }
+
+        .badge + .badge {
+            margin-left: .3rem;
+        }
+
+        .table-wrap {
+            margin-top: 16px;
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+
+        table {
+            width: 100%;
+            min-width: 780px;
+            border-collapse: collapse;
+            font-size: .84rem;
+        }
+
+        th {
+            padding: .65rem .85rem;
+            background: var(--card);
+            color: var(--muted);
+            font-size: .66rem;
+            font-weight: 750;
+            letter-spacing: .07em;
+            text-align: left;
+            text-transform: uppercase;
+        }
+
+        td {
+            padding: .7rem .85rem;
+            border-top: 1px solid var(--border);
+            vertical-align: top;
+        }
+
+        tbody tr:hover {
+            background: var(--card);
+        }
+
+        .nowrap {
+            white-space: nowrap;
+        }
+
+        .right {
+            text-align: right;
+        }
+
+        .muted {
+            color: var(--muted);
+        }
+
+        .danger {
+            color: var(--danger);
+        }
+
+        .small {
+            font-size: .78rem;
+        }
+
+        .empty {
+            grid-column: 1 / -1;
+            padding: 28px 16px;
+            border: 1px dashed var(--border-strong);
+            border-radius: 12px;
+            color: var(--muted);
+            font-size: .86rem;
+            text-align: center;
+        }
+
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 24px;
+            z-index: 50;
+            display: flex;
+            align-items: flex-start;
+            gap: .7rem;
+            width: max-content;
+            max-width: min(600px, calc(100vw - 32px));
+            padding: .75rem .85rem .75rem 1rem;
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--muted);
+            border-radius: 10px;
+            background: var(--panel);
+            box-shadow: var(--shadow);
+            opacity: 0;
+            pointer-events: none;
+            transform: translate(-50%, 16px);
+            transition: opacity .18s ease, transform .18s ease;
+        }
+
+        .toast.show {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translate(-50%, 0);
+        }
+
+        .toast.error {
+            border-left-color: var(--danger);
+            background: var(--danger-soft);
+        }
+
+        .toast.success {
+            border-left-color: var(--success);
+        }
+
+        .toast.info {
+            border-left-color: var(--info);
+        }
+
+        .toast-text {
+            overflow-wrap: anywhere;
+            font-size: .86rem;
+            white-space: pre-wrap;
+        }
+
+        .toast-close {
+            flex: none;
+            border: 0;
+            padding: 0 .15rem;
+            background: transparent;
+            color: var(--muted);
+            font-size: 1.15rem;
+            line-height: 1;
+        }
+
+        @media (max-width: 620px) {
+            .wrap {
+                padding: 26px 14px 64px;
+            }
+
+            .panel {
+                padding: 16px;
+                border-radius: 13px;
+            }
+
+            .status {
+                margin-top: 0;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <header>
+        <div>
+            <p class="eyebrow">SQL-first demo</p>
+            <h1>Library</h1>
+            <p class="lede">
+                Every lending rule — eligibility, loan limits, due dates and fines — lives in
+                T-SQL. This page only binds ids and renders the JSON the procs return.
+            </p>
+        </div>
+        <div id="db-status" class="status" role="status">Checking database…</div>
+    </header>
+
+    <main>
+        <section class="panel" aria-labelledby="books-heading">
+            <div class="section-head">
+                <div>
+                    <h2 id="books-heading">Books</h2>
+                    <p class="hint">Choose a member, then borrow an available title.</p>
+                </div>
+                <div class="toolbar">
+                    <label for="member-select">Borrow as</label>
+                    <select id="member-select" aria-label="Member to borrow as"></select>
+                </div>
+            </div>
+            <div id="books" class="book-grid" aria-live="polite">
+                <p class="empty">Loading books…</p>
+            </div>
+        </section>
+
+        <section class="panel" aria-labelledby="members-heading">
+            <div class="section-head">
+                <div>
+                    <h2 id="members-heading">Members</h2>
+                    <p class="hint">Active loans and outstanding fines, straight from the database.</p>
+                </div>
+            </div>
+            <div id="members" class="member-grid" aria-live="polite">
+                <p class="empty">Loading members…</p>
+            </div>
+        </section>
+
+        <section class="panel" aria-labelledby="loans-heading">
+            <div class="section-head">
+                <div>
+                    <h2 id="loans-heading">Loans</h2>
+                    <p class="hint">Active and returned loans. Returns assess the fine in SQL.</p>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th scope="col">Book</th>
+                        <th scope="col">Member</th>
+                        <th scope="col">Borrowed</th>
+                        <th scope="col">Due</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Fine</th>
+                        <th scope="col">Action</th>
+                    </tr>
+                    </thead>
+                    <tbody id="loans-body">
+                    <tr>
+                        <td colspan="7" class="muted">Loading loans…</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+
+<div id="toast" class="toast" role="alert" aria-live="assertive"></div>
+
+<script>
+    const state = {
+        books: [],
+        members: [],
+        loans: [],
+        selectedMemberId: null,
+    };
+
+    const memberSelect = document.getElementById('member-select');
+
+    function el(tag, props = {}, ...children) {
+        const node = document.createElement(tag);
+        for (const [key, value] of Object.entries(props)) {
+            if (value === null || value === undefined) continue;
+            if (key === 'className') node.className = value;
+            else if (key.startsWith('aria-') || key === 'role') node.setAttribute(key, value);
+            else node[key] = value;
+        }
+        for (const child of children.flat(Infinity)) {
+            if (child === null || child === undefined || child === false) continue;
+            node.append(child instanceof Node ? child : document.createTextNode(String(child)));
+        }
+        return node;
+    }
+
+    async function api(path, options = {}) {
+        const response = await fetch(path, options);
+        if (!response.ok) {
+            let message = `${response.status} ${response.statusText}`;
+            try {
+                const body = await response.json();
+                if (body && body.error) message = body.error;
+            } catch {
+                // The body was not JSON; keep the status message.
+            }
+            throw new Error(message);
+        }
+        return response.json();
+    }
+
+    async function loadHealth() {
+        const status = document.getElementById('db-status');
+        try {
+            const health = await api('/api/health');
+            status.className = 'status ok';
+            status.textContent = `SQL Server ready · ${health.database}`;
+        } catch {
+            status.className = 'status error';
+            status.textContent = 'Database unavailable';
+        }
+    }
+
+    async function loadAll() {
+        try {
+            const [books, members, loans] = await Promise.all([
+                api('/api/books'),
+                api('/api/members'),
+                api('/api/loans'),
+            ]);
+
+            state.books = books;
+            state.members = members;
+            state.loans = loans;
+
+            const selectedStillExists = members.some(member => member.MemberId === state.selectedMemberId);
+            if (!selectedStillExists) {
+                const firstActive = members.find(member => member.IsActive);
+                state.selectedMemberId = firstActive
+                    ? firstActive.MemberId
+                    : (members.length ? members[0].MemberId : null);
+            }
+        } catch (error) {
+            showToast(error.message);
+        }
+
+        render();
+    }
+
+    function render() {
+        renderMemberSelect();
+        renderBooks();
+        renderMembers();
+        renderLoans();
+    }
+
+    function renderMemberSelect() {
+        memberSelect.replaceChildren();
+
+        if (!state.members.length) {
+            memberSelect.append(new Option('No members', ''));
+            memberSelect.disabled = true;
+            return;
+        }
+
+        for (const member of state.members) {
+            const label = member.IsActive ? member.FullName : `${member.FullName} (inactive)`;
+            memberSelect.append(new Option(label, String(member.MemberId)));
+        }
+
+        memberSelect.disabled = false;
+        memberSelect.value = state.selectedMemberId === null ? '' : String(state.selectedMemberId);
+    }
+
+    function renderBooks() {
+        const container = document.getElementById('books');
+        container.replaceChildren();
+
+        if (!state.books.length) {
+            container.append(el('p', { className: 'empty' }, 'No books found.'));
+            return;
+        }
+
+        for (const book of state.books) {
+            const available = Boolean(book.IsAvailable);
+            const card = el('article', { className: 'book' });
+
+            const top = el('div', { className: 'book-top' });
+            top.append(el('h3', { className: 'book-title' }, book.Title));
+            top.append(el('span', { className: `badge ${available ? 'ok' : 'muted'}` },
+                available ? 'Available' : 'On loan'));
+
+            card.append(top);
+            card.append(el('p', { className: 'book-author' }, book.Author));
+            card.append(el('p', { className: 'book-meta' }, `ISBN ${book.Isbn}`));
+
+            const actions = el('div', { className: 'book-actions' });
+            const button = el('button', {
+                type: 'button',
+                className: available ? 'primary' : '',
+                disabled: !available || state.selectedMemberId === null,
+            }, available ? 'Borrow' : 'Unavailable');
+
+            button.addEventListener('click', () => borrowBook(book, button));
+            actions.append(button);
+            card.append(actions);
+            container.append(card);
+        }
+    }
+
+    function stat(label, value, tone = '') {
+        const box = el('div', { className: 'stat' });
+        box.append(el('span', { className: 'stat-label' }, label));
+        box.append(el('strong', { className: `stat-value ${tone}`.trim() }, value));
+        return box;
+    }
+
+    function renderMembers() {
+        const container = document.getElementById('members');
+        container.replaceChildren();
+
+        if (!state.members.length) {
+            container.append(el('p', { className: 'empty' }, 'No members found.'));
+            return;
+        }
+
+        for (const member of state.members) {
+            const fines = Number(member.OutstandingFines);
+            const activeLoans = state.loans.filter(loan =>
+                loan.MemberId === member.MemberId && !loan.ReturnedAt);
+
+            const card = el('article', { className: 'member' });
+
+            const head = el('div', { className: 'member-head' });
+            head.append(el('h3', { className: 'member-name' }, member.FullName));
+            head.append(el('span', { className: `badge ${member.IsActive ? 'ok' : 'muted'}` },
+                member.IsActive ? 'Active' : 'Inactive'));
+
+            card.append(head);
+            card.append(el('p', { className: 'member-email' }, member.Email));
+
+            const stats = el('div', { className: 'stats' });
+            stats.append(stat('Active loans', String(activeLoans.length)));
+            stats.append(stat('Outstanding fines', formatMoney(fines), fines > 0 ? 'danger' : ''));
+            card.append(stats);
+
+            if (activeLoans.length) {
+                const list = el('ul', { className: 'loan-list' });
+                for (const loan of activeLoans) {
+                    list.append(el('li', {}, `${loan.BookTitle} · due ${formatDate(loan.DueAt)}`));
+                }
+                card.append(list);
+            } else {
+                card.append(el('p', { className: 'muted small' }, 'No active loans.'));
+            }
+
+            const payButton = el('button', {
+                type: 'button',
+                className: fines > 0 ? 'primary' : '',
+                disabled: fines <= 0,
+            }, fines > 0 ? `Pay ${formatMoney(fines)}` : 'No fines');
+
+            payButton.addEventListener('click', () => payFines(member, payButton));
+            card.append(payButton);
+            container.append(card);
+        }
+    }
+
+    function renderLoans() {
+        const body = document.getElementById('loans-body');
+        body.replaceChildren();
+
+        if (!state.loans.length) {
+            const row = el('tr');
+            row.append(el('td', { colSpan: 7, className: 'muted' }, 'No loans yet.'));
+            body.append(row);
+            return;
+        }
+
+        for (const loan of state.loans) {
+            const active = !loan.ReturnedAt;
+            const row = el('tr');
+
+            row.append(el('td', {}, loan.BookTitle));
+            row.append(el('td', {}, loan.MemberName));
+            row.append(el('td', { className: 'nowrap' }, formatDate(loan.BorrowedAt)));
+            row.append(el('td', { className: 'nowrap' }, formatDate(loan.DueAt)));
+
+            const status = el('td');
+            if (active) {
+                status.append(el('span', {
+                    className: loan.DaysOverdue > 0 ? 'badge danger' : 'badge ok',
+                }, loan.DaysOverdue > 0 ? `${loan.DaysOverdue} days overdue` : 'On loan'));
+            } else {
+                status.append(el('span', { className: 'badge muted' },
+                    `Returned ${formatDate(loan.ReturnedAt)}`));
+                if (Number(loan.FineAmount) > 0) {
+                    status.append(el('span', {
+                        className: `badge ${loan.FinePaid ? 'ok' : 'danger'}`,
+                    }, loan.FinePaid ? 'Fine paid' : 'Fine unpaid'));
+                }
+            }
+            row.append(status);
+
+            const fine = el('td', { className: 'nowrap' });
+            if (!active && Number(loan.FineAmount) > 0) {
+                fine.append(el('span', { className: loan.FinePaid ? '' : 'danger' },
+                    formatMoney(loan.FineAmount)));
+            } else {
+                fine.append(el('span', { className: 'muted' }, '—'));
+            }
+            row.append(fine);
+
+            const action = el('td', { className: 'right' });
+            if (active) {
+                const button = el('button', { type: 'button' }, 'Return');
+                button.addEventListener('click', () => returnLoan(loan, button));
+                action.append(button);
+            }
+            row.append(action);
+            body.append(row);
+        }
+    }
+
+    async function runAction(button, busyLabel, action) {
+        const originalLabel = button ? button.textContent : '';
+
+        if (button) {
+            button.disabled = true;
+            button.textContent = busyLabel;
+        }
+
+        try {
+            await action();
+        } catch (error) {
+            showToast(error.message);
+        } finally {
+            if (button && button.isConnected) {
+                button.disabled = false;
+                button.textContent = originalLabel;
+            }
+        }
+    }
+
+    async function borrowBook(book, button) {
+        if (state.selectedMemberId === null) {
+            showToast('Choose a member first.');
+            return;
+        }
+
+        await runAction(button, 'Borrowing…', async () => {
+            const loan = await api('/api/loans', {
+                method: 'POST',
+                headers: { 'content-type': 'application/json' },
+                body: JSON.stringify({
+                    memberId: state.selectedMemberId,
+                    bookId: book.BookId,
+                }),
+            });
+
+            showToast(
+                `Borrowed “${book.Title}”. Loan #${loan.LoanId} is due ${formatDate(loan.DueAt)}.`,
+                'success');
+            await loadAll();
+        });
+    }
+
+    async function returnLoan(loan, button) {
+        await runAction(button, 'Returning…', async () => {
+            const result = await api(`/api/loans/${loan.LoanId}/return`, { method: 'POST' });
+            const late = Number(result.FineAmount) > 0;
+            const fineText = late
+                ? ` Fine: ${formatMoney(result.FineAmount)} (${result.DaysLate} days late).`
+                : ' No fine.';
+
+            showToast(`Returned “${loan.BookTitle}”.${fineText}`, late ? 'info' : 'success');
+            await loadAll();
+        });
+    }
+
+    async function payFines(member, button) {
+        await runAction(button, 'Paying…', async () => {
+            const result = await api(`/api/members/${member.MemberId}/pay-fines`, { method: 'POST' });
+            showToast(
+                `Recorded ${formatMoney(result.AmountPaid)} in fine payments for ${member.FullName}.`,
+                'success');
+            await loadAll();
+        });
+    }
+
+    let toastTimer;
+
+    function showToast(message, tone = 'error') {
+        const toast = document.getElementById('toast');
+        const text = el('span', { className: 'toast-text' }, message || 'Something went wrong.');
+        const close = el('button', {
+            type: 'button',
+            className: 'toast-close',
+            'aria-label': 'Dismiss notification',
+        }, '×');
+
+        close.addEventListener('click', hideToast);
+        toast.replaceChildren(text, close);
+        toast.className = `toast show ${tone}`;
+
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(hideToast, tone === 'error' ? 10000 : 5000);
+    }
+
+    function hideToast() {
+        document.getElementById('toast').className = 'toast';
+        clearTimeout(toastTimer);
+    }
+
+    function formatDate(value) {
+        if (!value) return '—';
+        const text = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(value) ? value : `${value}Z`;
+        const date = new Date(text);
+        if (Number.isNaN(date.getTime())) return value;
+        return date.toLocaleDateString(undefined, {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+        });
+    }
+
+    function formatMoney(value) {
+        return Number(value || 0).toLocaleString(undefined, {
+            style: 'currency',
+            currency: 'USD',
+        });
+    }
+
+    memberSelect.addEventListener('change', event => {
+        state.selectedMemberId = event.target.value ? Number(event.target.value) : null;
+        renderBooks();
+    });
+
+    loadHealth();
+    loadAll();
+</script>
+</body>
+</html>

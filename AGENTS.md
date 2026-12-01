@@ -17,13 +17,13 @@ Read `README.md` first. This repo is a deliberate architecture demo, not a norma
 
 ## Current state
 
-The solution, package references, container host, inlined schema/function/procs/seed, and
-this spec exist. Your job is the remaining implementation:
+The implementation is complete: `Data/LibraryRepository.cs`, the endpoint mapping and
+error handling in `Program.cs`, the single-page UI in `wwwroot/index.html`, and the
+integration tests in `tests/SqlFirstLibrary.Tests` are all in place.
 
-1. `Data/LibraryRepository.cs` with the six methods listed in the README.
-2. `Program.cs` endpoint mapping and SQL error handling.
-3. `wwwroot/index.html` single-page UI.
-4. `tests/SqlFirstLibrary.Tests` fixture and integration tests.
+The bootstrap remains the only place in the app that issues DDL/DML directly. Test
+fixtures may use direct SQL to arrange isolated data, but the repository under test
+still goes through procs only.
 
 Do not rewrite the database bootstrap unless you find a real SQL bug; if you change it,
 keep it idempotent and re-run the tests.

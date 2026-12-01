@@ -48,11 +48,11 @@ src/SqlFirstLibrary.Web/
   Program.cs                     app startup, endpoint mapping, error mapping
   Data/DatabaseBootstrapper.cs   inlined schema + function + procs + seed (done)
   Data/DatabaseHost.cs           Testcontainers lifecycle + bootstrap (done)
-  Data/LibraryRepository.cs      TODO: ADO.NET calls to the procs
-  wwwroot/index.html             TODO: single-page UI (vanilla JS/CSS)
+  Data/LibraryRepository.cs      ADO.NET calls to the procs (EXEC only)
+  wwwroot/index.html             single-page UI (vanilla JS/CSS)
 tests/SqlFirstLibrary.Tests/
-  MsSqlFixture.cs                TODO: one container per test run
-  LibraryRepositoryTests.cs      TODO: business-rule integration tests
+  MsSqlFixture.cs                one container per test run
+  LibraryRepositoryTests.cs      business-rule integration tests
 ```
 
 ## Domain
@@ -82,7 +82,8 @@ Seed data: 8 books and 3 members (Ada and Grace active, Alan inactive).
 ## API contract
 
 All success responses are the JSON produced by the proc (`application/json`), not reshaped
-by C#. Errors are `{ "error": "<message from SQL>" }`.
+by C#. Errors are `{ "error": "<message from SQL>" }`; malformed JSON bodies return
+`400` with `{ "error": "Invalid request body." }`.
 
 | Method | Route | Proc | Success |
 | --- | --- | --- | --- |
@@ -165,9 +166,9 @@ Cover at least:
 
 ## Definition of done
 
-- [ ] `dotnet build` passes with no warnings.
-- [ ] `dotnet test` passes against a real SQL Server container.
-- [ ] `dotnet run` serves the UI at `http://localhost:5080`.
-- [ ] Every runtime SQL statement is an `EXEC dbo.usp_*` call.
-- [ ] Business rules are only in `DatabaseBootstrapper.cs` SQL.
-- [ ] README and `AGENTS.md` stay accurate.
+- [x] `dotnet build` passes with no warnings.
+- [x] `dotnet test` passes against a real SQL Server container.
+- [x] `dotnet run` serves the UI at `http://localhost:5080`.
+- [x] Every runtime SQL statement is an `EXEC dbo.usp_*` call.
+- [x] Business rules are only in `DatabaseBootstrapper.cs` SQL.
+- [x] README and `AGENTS.md` stay accurate.
