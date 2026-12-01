@@ -57,6 +57,9 @@ loans, and the page is rendering JSON straight from the procs.
 
 ```text
 SqlFirstLibrary.slnx
+PRODUCT.md                       UI point of view + design references
+DESIGN.md                        UI tokens, type and component rules
+docs/screenshots/                rendered UI evidence
 src/SqlFirstLibrary.Web/
   Program.cs                     app startup, endpoint mapping, error mapping
   Data/DatabaseBootstrapper.cs   inlined schema + function + procs + seed (done)
@@ -128,12 +131,18 @@ returns the scalar JSON string (`"[]"` if a list proc returns null).
 
 One `wwwroot/index.html`, no build step, no CDN:
 
-- header with a one-line explanation and database status;
-- books grid: title/author/availability, member selector, Borrow button;
-- members panel: active loans and outstanding fines, Pay fines button;
-- loans table: active and returned, Return button;
-- toast/banner for API errors (show the SQL error message);
-- responsive and readable in light/dark mode.
+- editorial masthead with a shelf mark, product name and live SQL Server status;
+- metric strip for books on the shelf, active loans, active members and outstanding fines;
+- books grid: title/author/availability, member selector, Borrow action;
+- members register: active loans and outstanding fines, Pay fines action;
+- loan ledger: active and returned, All/Active/Returned filters, Return action;
+- toast/banner for API errors (shows the SQL error message);
+- responsive and readable in light/dark mode, with a compact catalogue list on phones.
+
+The visual system is documented in [PRODUCT.md](PRODUCT.md) and [DESIGN.md](DESIGN.md).
+Screenshots: [desktop light](docs/screenshots/desktop-light.png),
+[desktop dark](docs/screenshots/desktop-dark.png),
+[mobile light](docs/screenshots/mobile-light.png).
 
 ## Run
 
