@@ -17,8 +17,3 @@ for pidfile in .run/*.pid; do
 done
 
 echo "Stopped $stopped app process(es)."
-
-if [[ "${1:-}" == "--sql" ]]; then
-  docker compose stop
-  echo "Stopped the SQL Server container."
-fi

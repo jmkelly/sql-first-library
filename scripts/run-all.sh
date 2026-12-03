@@ -3,11 +3,10 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-export STACKS_CONNECTION_STRING="${STACKS_CONNECTION_STRING:-Server=localhost,1433;User Id=sa;Password=Stacks_demo_2026!;TrustServerCertificate=True;Encrypt=False}"
+unset STACKS_CONNECTION_STRING
+export STACKS_DB_DIR="${STACKS_DB_DIR:-$PWD/.run/data}"
 
-docker compose up -d --wait
-
-mkdir -p .run
+mkdir -p .run "$STACKS_DB_DIR"
 
 start_pattern() {
   local slug="$1"

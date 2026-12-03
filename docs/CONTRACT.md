@@ -8,8 +8,8 @@ assigned port. The browser never talks to a pattern directly.
 
 ## Domain
 
-Seed data is created idempotently on first start. Do not recreate or drop the database
-on every run.
+Seed data is created idempotently on first start. Do not recreate or drop the SQLite
+file on every run.
 
 ### Library settings
 
@@ -163,33 +163,36 @@ The exact messages matter: the shared UI displays them verbatim.
 
 ## Database ownership
 
-Each pattern owns its database. Never read another pattern's database or schema.
+Each pattern owns its SQLite file. Never read another pattern's database.
 
-| Pattern | Slug | Port | Database |
+| Pattern | Slug | Port | SQLite file |
 | --- | --- | --- | --- |
-| SQL-first | `sql-first` | 5081 | `StacksSqlFirst` |
-| Dapper | `dapper` | 5082 | `StacksDapper` |
-| EF Core | `ef-core` | 5083 | `StacksEfCore` |
-| Layered | `layered` | 5084 | `StacksLayered` |
-| Vertical slice | `vertical-slice` | 5085 | `StacksVerticalSlice` |
-| Clean / hexagonal | `clean` | 5086 | `StacksClean` |
-| Tactical DDD | `ddd` | 5087 | `StacksDdd` |
-| CQRS | `cqrs` | 5088 | `StacksCqrs` |
-| Event sourcing | `event-sourcing` | 5089 | `StacksEventSourcing` |
-| Modular monolith | `modular-monolith` | 5090 | `StacksModularMonolith` |
+| SQL-first | `sql-first` | 5081 | `StacksSqlFirst.db` |
+| Dapper | `dapper` | 5082 | `StacksDapper.db` |
+| EF Core | `ef-core` | 5083 | `StacksEfCore.db` |
+| Layered | `layered` | 5084 | `StacksLayered.db` |
+| Vertical slice | `vertical-slice` | 5085 | `StacksVerticalSlice.db` |
+| Clean / hexagonal | `clean` | 5086 | `StacksClean.db` |
+| Tactical DDD | `ddd` | 5087 | `StacksDdd.db` |
+| CQRS | `cqrs` | 5088 | `StacksCqrs.db` |
+| Event sourcing | `event-sourcing` | 5089 | `StacksEventSourcing.db` |
+| Modular monolith | `modular-monolith` | 5090 | `StacksModularMonolith.db` |
 
 Connection resolution:
 
 1. `ConnectionStrings:<DatabaseName>` from configuration, or
-2. `STACKS_CONNECTION_STRING` from the environment (a server-level connection string),
-3. otherwise start a Testcontainers SQL Server 2022 instance.
+2. `STACKS_CONNECTION_STRING` from the environment (a SQLite connection string), or
+3. a file named `<DatabaseName>.db` under `STACKS_DB_DIR`, or the app's `data` folder.
 
-The database must be created if missing and seeded idempotently. Do not drop it on
-startup; the demo is expected to survive restarts.
+SQLite has no server and no Docker dependency. The file and schema must be created if
+missing and seeded idempotently. Do not drop it on startup; the demo is expected to
+survive restarts. Use `PRAGMA foreign_keys = ON` and `busy_timeout` on each connection.
+Writes that check lending rules use `BEGIN IMMEDIATE` or an equivalent serialized
+transaction.
 
 ## Required tests
 
-Each pattern needs an integration test project that runs against a real SQL Server and
+Each pattern needs an integration test project that runs against a real SQLite file and
 covers at least:
 
 - borrow happy path: 201 shape, due date ~14 days, book now unavailable;
@@ -203,14 +206,14 @@ covers at least:
 - `GET /api/loans` filters by `memberId` and returns `[]` for a member with no loans;
 - JSON property names are PascalCase.
 
-Use `shared/TheStacks.Testing/SqlServerFixture.cs` to reuse the compose SQL Server in
-tests (`STACKS_TEST_CONNECTION_STRING`) or start one Testcontainers instance per test
-project. Tests may insert fixture rows directly, but the application under test must go
-through its normal data path.
+Use `shared/TheStacks.Testing/SqliteFixture.cs` for a disposable temporary SQLite
+file. Tests may insert fixture rows directly, but the application under test must go
+through its normal data path. No Docker, no database server, no Testcontainers.
 
 ## Package policy
 
 `Directory.Packages.props` owns package versions centrally. Add `<PackageReference>`s
-without a `Version` attribute. If a pattern genuinely needs a package not listed there,
-add the version to `Directory.Packages.props` as part of the cross-cutting change, not
-inside the pattern folder.
+without a `Version` attribute. The lab uses `Microsoft.Data.Sqlite`,
+`Microsoft.EntityFrameworkCore.Sqlite` and Dapper. If a pattern genuinely needs a
+package not listed there, add the version to `Directory.Packages.props` as part of the
+cross-cutting change, not inside the pattern folder.

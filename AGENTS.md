@@ -28,15 +28,15 @@ deliberate architecture comparison, not a normal app.
   inside a pattern task. Those are cross-cutting changes.
 - Package versions belong in `Directory.Packages.props`; use `PackageReference` without
   a `Version`.
-- Tests run against a real SQL Server. `shared/TheStacks.Testing/SqlServerFixture.cs`
-  reuses `STACKS_TEST_CONNECTION_STRING` when set, otherwise starts Testcontainers.
+- Tests run against a real SQLite file. `shared/TheStacks.Testing/SqliteFixture.cs`
+  creates a disposable temporary file. No Docker and no database server.
 
 ## Pattern-specific rules
 
-- **sql-first**: no ORM, micro-ORM or query builder. Runtime data access is stored
-  procedures only (`EXEC dbo.usp_*` with `SqlParameter`s). Eligibility, due-date,
-  loan-limit and fine logic stay in the T-SQL bootstrap. The app tier binds and maps
-  errors; it does not reshape proc JSON.
+- **sql-first**: no ORM, micro-ORM or query builder. The rules live in SQLite triggers
+  and named SQL commands in `Data/Schema.sql`; reads use the JSON views. SQLite has no
+  stored procedures, so do not pretend it does. The app tier binds ids and maps errors;
+  it does not reshape the JSON projections.
 - **dapper**: Dapper only for data access; hand-written SQL in the repository. Lending
   rules in the C# service. No EF Core and no stored procedures for the domain rules.
 - **ef-core**: EF Core is the data access. Keep it deliberately simple/anemic; a service

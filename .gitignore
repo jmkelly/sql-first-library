@@ -483,3 +483,9 @@ $RECYCLE.BIN/
 
 # Local demo run state
 .run/
+
+# SQLite demo databases
+data/
+*.db
+*.db-shm
+*.db-wal

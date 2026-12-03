@@ -1,14 +1,15 @@
 # SQL-first
 
-The reference pattern: a thin app tier over a fat database.
+The reference pattern: a thin app tier over a database that owns the rules.
 
-Every lending rule lives in T-SQL. `LibraryRepository` binds parameters, executes one
-stored procedure and returns the procedure's JSON unchanged. The API maps SQL error
-`50001` to `400` and `50002` to `404`; it does not reshape the payload or re-check a
-rule in C#.
+Every lending rule lives in SQLite SQL. SQLite has no stored procedures, so this edition
+uses triggers for eligibility and state transitions, named SQL commands for the writes,
+and views that project the API JSON. `LibraryRepository` binds ids, runs the SQL, and
+returns the JSON unchanged. The app maps rule errors to `400` and missing records to
+`404`; it does not re-check a rule in C#.
 
 ```text
-HTTP  ->  minimal API  ->  LibraryRepository  ->  EXEC dbo.usp_*  ->  SQL Server 2022
+HTTP  ->  minimal API  ->  LibraryRepository  ->  SQLite triggers + views
              |                                        |
              +-- bind ids, map errors                 +-- rules, transactions, JSON
 ```
@@ -19,37 +20,42 @@ HTTP  ->  minimal API  ->  LibraryRepository  ->  EXEC dbo.usp_*  ->  SQL Server
 TheStacks.SqlFirst.slnx
 src/TheStacks.SqlFirst.Web/
   Program.cs                     routes, health/meta, error middleware
-  Data/DatabaseBootstrapper.cs   schema, function, six procs, seed
-  Data/DatabaseHost.cs           configured server or Testcontainers
-  Data/LibraryRepository.cs      inline EXEC calls only
+  Data/Schema.sql                tables, triggers, views, seed
+  Data/DatabaseBootstrapper.cs   embedded schema loader
+  Data/DatabaseHost.cs           SQLite file resolution
+  Data/LibraryRepository.cs      named SQL commands and JSON reads
 tests/TheStacks.SqlFirst.Tests/
-  MsSqlFixture.cs                one SQL Server for the run
+  LibraryFixture.cs              one temporary SQLite file for the run
   LibraryRepositoryTests.cs      business-rule integration tests
+  ApiTests.cs                    HTTP contract tests
 ```
 
 ## Database
 
 | Object | Job |
 | --- | --- |
-| `dbo.Members` | member identity and active flag |
-| `dbo.Books` | catalogue and shelf state |
-| `dbo.Loans` | borrow/return ledger and fine |
-| `dbo.LibrarySettings` | 14 days, 3 loans, $0.50/day |
-| `dbo.fn_OutstandingFineBalance` | unpaid returned fines for a member |
-| `dbo.usp_GetBooks` | catalogue JSON, ordered by title |
-| `dbo.usp_GetMembers` | members plus active-loan count and fine balance |
-| `dbo.usp_GetLoans` | ledger JSON, optional member filter |
-| `dbo.usp_BorrowBook` | eligibility, limit, fine block, 14-day due date |
-| `dbo.usp_ReturnBook` | return, shelf state, `days late × $0.50` |
-| `dbo.usp_PayMemberFines` | mark returned unpaid fines paid, return total |
+| `Members` | member identity and active flag |
+| `Books` | catalogue and shelf state |
+| `Loans` | borrow/return ledger and fine |
+| `LibrarySettings` | 14 days, 3 loans, $0.50/day |
+| `trg_Loans_BorrowRules` | existence, active, limit and fine checks |
+| `trg_Loans_BorrowBook` | marks the book unavailable |
+| `trg_Loans_ReturnRules` | rejects a second return |
+| `trg_Loans_ReturnFine` | assesses `days late × $0.50`, marks paid, releases the book |
+| `vw_BooksJson` | catalogue JSON, ordered by title |
+| `vw_MembersJson` | members plus active-loan count and fine balance |
+| `vw_Loans` | one loan row with its JSON object |
+| `vw_LoansJson` | all loans as a JSON array |
 
-Borrowing takes `UPDLOCK, HOLDLOCK` locks on the member, book and active-loan set. A
-filtered unique index (`BookId WHERE ReturnedAt IS NULL`) is the backstop against two
-active loans for one book.
+Borrowing inserts one row. A `BEFORE INSERT` trigger validates the request and raises
+the contract message on failure. An `AFTER INSERT` trigger marks the book unavailable.
+The filtered unique index `UX_Loans_ActiveBook` is the backstop against two active
+loans for one book.
 
-The procs assign `FOR JSON` output to `nvarchar(max)` before selecting it. A bare
-`FOR JSON` procedure result is truncated at 2033 characters by SqlClient; the local
-variable preserves the full payload.
+Returning updates `ReturnedAt`. An `AFTER UPDATE` trigger computes the fine from the
+date difference, sets `FinePaid`, and releases the book. Paying fines is a small
+transaction that sums the unpaid returned fines, marks them paid, and returns the
+total.
 
 ## Run
 
@@ -60,11 +66,11 @@ dotnet run --project src/TheStacks.SqlFirst.Web
 # http://localhost:5081
 ```
 
-No connection string: Testcontainers starts SQL Server 2022 and creates `StacksSqlFirst`.
-With a server:
+No configuration needed. The app creates `StacksSqlFirst.db` under its output `data`
+folder. To choose a file:
 
 ```bash
-export STACKS_CONNECTION_STRING="Server=localhost,1433;User Id=sa;Password=Stacks_demo_2026!;TrustServerCertificate=True;Encrypt=False"
+export STACKS_CONNECTION_STRING="Data Source=/tmp/stacks-sqlfirst.db"
 dotnet run --project src/TheStacks.SqlFirst.Web
 ```
 
@@ -74,13 +80,12 @@ dotnet run --project src/TheStacks.SqlFirst.Web
 dotnet test TheStacks.SqlFirst.slnx
 ```
 
-The fixture reuses `STACKS_TEST_CONNECTION_STRING` when set, otherwise it starts one
-Testcontainers SQL Server. Tests create unique members and books so they survive a
-persistent compose database.
+The fixture creates a temporary SQLite file, applies `Schema.sql`, and deletes the file
+after the run. Tests create unique members and books so repeated runs do not collide.
 
 ## Trade-off
 
-The database is the product: one place to inspect every rule, one deployment for all
-clients, and a naturally small app tier. The cost is that C# tooling, types and tests
-cannot see the rules, and schema/proc changes need SQL review and a database migration
-path. That is the bet this pattern makes.
+The database is the product: one place to inspect the rules, one file for all clients,
+and a naturally small app tier. SQLite gives the demo zero infrastructure and fast
+tests. The cost is that C# tooling cannot see the triggers, the JSON views are SQLite
+specific, and SQLite has no stored procedures. That is the bet this pattern makes.

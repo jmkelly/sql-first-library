@@ -1,19 +1,15 @@
-using Microsoft.Data.SqlClient;
-using Testcontainers.MsSql;
+using Microsoft.Data.Sqlite;
 
 namespace TheStacks.SqlFirst.Web.Data;
 
 /// <summary>
-/// Owns the SQL Server instance for the lifetime of the process.
-/// By default it starts the SQL Server 2022 test container on demand.
-/// Set ConnectionStrings:StacksSqlFirst (or STACKS_CONNECTION_STRING) to use
-/// an existing server instead.
+/// Owns the SQLite file for the lifetime of the process. The demo has no
+/// database server and no Docker dependency.
 /// </summary>
-public sealed class DatabaseHost : IAsyncDisposable
+public sealed class DatabaseHost
 {
     private readonly IConfiguration _configuration;
     private readonly ILogger<DatabaseHost> _logger;
-    private MsSqlContainer? _container;
 
     public DatabaseHost(IConfiguration configuration, ILogger<DatabaseHost> logger)
     {
@@ -31,35 +27,25 @@ public sealed class DatabaseHost : IAsyncDisposable
         if (!string.IsNullOrWhiteSpace(configured))
         {
             ConnectionString = configured;
-            _logger.LogInformation("Using configured SQL Server connection.");
+            var builder = new SqliteConnectionStringBuilder(configured);
+            if (!string.IsNullOrWhiteSpace(builder.DataSource))
+            {
+                var directory = Path.GetDirectoryName(Path.GetFullPath(builder.DataSource));
+                if (!string.IsNullOrWhiteSpace(directory))
+                {
+                    Directory.CreateDirectory(directory);
+                }
+            }
         }
         else
         {
-            _logger.LogInformation("Starting SQL Server 2022 test container (first run can take a minute)...");
-
-            _container = new MsSqlBuilder("mcr.microsoft.com/mssql/server:2022-latest")
-                .Build();
-
-            await _container.StartAsync(cancellationToken);
-            ConnectionString = _container.GetConnectionString();
-            _logger.LogInformation("SQL Server test container started.");
+            var dataDirectory = Environment.GetEnvironmentVariable("STACKS_DB_DIR")
+                ?? Path.Combine(AppContext.BaseDirectory, "data");
+            Directory.CreateDirectory(dataDirectory);
+            ConnectionString = $"Data Source={Path.Combine(dataDirectory, $"{DatabaseBootstrapper.DatabaseName}.db")}";
         }
 
         await DatabaseBootstrapper.InitializeAsync(ConnectionString, cancellationToken);
-
-        ConnectionString = new SqlConnectionStringBuilder(ConnectionString)
-        {
-            InitialCatalog = DatabaseBootstrapper.DatabaseName
-        }.ConnectionString;
-
         _logger.LogInformation("Database {Database} is ready.", DatabaseBootstrapper.DatabaseName);
-    }
-
-    public async ValueTask DisposeAsync()
-    {
-        if (_container is not null)
-        {
-            await _container.DisposeAsync();
-        }
     }
 }

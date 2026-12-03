@@ -1,4 +1,3 @@
-using Microsoft.Data.SqlClient;
 using TheStacks.SqlFirst.Web.Data;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -9,18 +8,18 @@ builder.Services.AddProblemDetails();
 
 var app = builder.Build();
 
-// Start SQL Server (test container by default) and apply the inlined schema.
+// Create the SQLite file, schema, triggers, views and seed data.
 var database = app.Services.GetRequiredService<DatabaseHost>();
 await database.StartAsync();
 
-// Keep SQL business-rule errors and unexpected failures in one JSON shape.
+// Keep SQL rule errors and unexpected failures in one JSON shape.
 app.Use(async (context, next) =>
 {
     try
     {
         await next(context);
     }
-    catch (SqlException ex) when (ex.Number is 50001 or 50002)
+    catch (LibraryException ex)
     {
         if (context.Response.HasStarted)
         {
@@ -28,9 +27,7 @@ app.Use(async (context, next) =>
         }
 
         context.Response.Clear();
-        context.Response.StatusCode = ex.Number == 50002
-            ? StatusCodes.Status404NotFound
-            : StatusCodes.Status400BadRequest;
+        context.Response.StatusCode = ex.StatusCode;
         await context.Response.WriteAsJsonAsync(new { error = ex.Message });
     }
     catch (BadHttpRequestException ex)
@@ -70,8 +67,9 @@ app.MapGet("/api/meta", () => Results.Ok(new
     name = "SQL-first",
     family = "Fat database",
     port = 5081,
-    tagline = "The rules live in T-SQL.",
+    tagline = "The rules live in SQLite triggers and SQL.",
     database = DatabaseBootstrapper.DatabaseName,
+    engine = "SQLite",
     source = "patterns/sql-first"
 }));
 

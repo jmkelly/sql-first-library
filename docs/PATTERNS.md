@@ -4,7 +4,7 @@ The same catalogue, the same lending rules, the same API. Only the seams move.
 
 | Pattern | Folder | Family | Where the rules live | Write path | Read path |
 | --- | --- | --- | --- | --- | --- |
-| SQL-first | `patterns/sql-first` | Fat database | Stored procedures | `EXEC dbo.usp_BorrowBook` | `EXEC dbo.usp_GetBooks` |
+| SQL-first | `patterns/sql-first` | Fat database | SQLite triggers + SQL commands | `INSERT INTO Loans ... RETURNING` | JSON views |
 | Dapper | `patterns/dapper` | Micro-ORM | Transaction-script service | handwritten `INSERT` in a transaction | handwritten `SELECT` mapped by Dapper |
 | EF Core | `patterns/ef-core` | ORM-first | Service over tracked entities | `DbContext` + `SaveChanges` | LINQ + `AsNoTracking` |
 | Layered | `patterns/layered` | N-tier | Application service | controller → service → repository | controller → service → repository |
@@ -19,9 +19,11 @@ The same catalogue, the same lending rules, the same API. Only the seams move.
 
 ### SQL-first
 
-The database is the product. Eligibility, due dates, limits, fines and payment are
-T-SQL. The C# binds ids, calls one procedure, and returns the procedure's JSON. This is
-the original demo and the reference behaviour for every other folder.
+The database is the product. Eligibility, due dates, limits, fines and payment live in
+SQLite triggers and named SQL commands. The C# binds ids, runs the SQL, and returns the
+JSON that SQLite projects from views. SQLite has no stored procedures, so this folder
+uses triggers where SQL Server used procs. It is still the fat-database reference for
+every other folder.
 
 **Reach for it when:** the data is the invariant, the team is SQL-strong, and multiple
 clients need the same rules.
@@ -126,7 +128,7 @@ is not free. The point of the lab is to make the trade visible before you pay fo
 - The static UI and its design system (`hub/TheStacks.Hub/wwwroot`).
 - The API and error contract (`docs/CONTRACT.md`).
 - The seed data and domain rules.
-- The SQL Server test harness (`shared/TheStacks.Testing`).
+- The disposable SQLite test file (`shared/TheStacks.Testing`).
 - The hub proxy and pattern catalogue.
 
 ## Deliberately not shared

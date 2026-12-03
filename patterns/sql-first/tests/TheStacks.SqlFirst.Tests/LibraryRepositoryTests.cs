@@ -1,20 +1,20 @@
 using System.Text.Json;
-using Microsoft.Data.SqlClient;
+using Microsoft.Data.Sqlite;
 using TheStacks.SqlFirst.Web.Data;
 
 namespace TheStacks.SqlFirst.Tests;
 
 [CollectionDefinition("database", DisableParallelization = true)]
-public sealed class DatabaseCollection : ICollectionFixture<MsSqlFixture>
+public sealed class DatabaseCollection : ICollectionFixture<LibraryFixture>
 {
 }
 
 [Collection("database")]
 public sealed class LibraryRepositoryTests
 {
-    private readonly MsSqlFixture _fixture;
+    private readonly LibraryFixture _fixture;
 
-    public LibraryRepositoryTests(MsSqlFixture fixture)
+    public LibraryRepositoryTests(LibraryFixture fixture)
     {
         _fixture = fixture;
     }
@@ -43,11 +43,13 @@ public sealed class LibraryRepositoryTests
         var listedLoan = Assert.Single(
             ParseArray(await Repository.GetLoansAsync(memberId)));
         Assert.Equal(loan.GetProperty("LoanId").GetInt32(), listedLoan.GetProperty("LoanId").GetInt32());
-        Assert.False(listedLoan.TryGetProperty("ReturnedAt", out _));
+        Assert.True(
+            !listedLoan.TryGetProperty("ReturnedAt", out var returnedAt)
+            || returnedAt.ValueKind == JsonValueKind.Null);
     }
 
     [Fact]
-    public async Task SecondBorrowOfSameBook_FailsWith50001()
+    public async Task SecondBorrowOfSameBook_FailsWith400()
     {
         var firstMemberId = await CreateMemberAsync();
         var secondMemberId = await CreateMemberAsync();
@@ -55,28 +57,28 @@ public sealed class LibraryRepositoryTests
 
         await Repository.BorrowBookAsync(firstMemberId, bookId);
 
-        var error = await Assert.ThrowsAsync<SqlException>(
+        var error = await Assert.ThrowsAsync<LibraryException>(
             () => Repository.BorrowBookAsync(secondMemberId, bookId));
 
-        Assert.Equal(50001, error.Number);
+        Assert.Equal(400, error.StatusCode);
         Assert.Contains("already on loan", error.Message);
     }
 
     [Fact]
-    public async Task InactiveMember_FailsWith50001()
+    public async Task InactiveMember_FailsWith400()
     {
         var memberId = await CreateMemberAsync(isActive: false);
         var bookId = await CreateBookAsync();
 
-        var error = await Assert.ThrowsAsync<SqlException>(
+        var error = await Assert.ThrowsAsync<LibraryException>(
             () => Repository.BorrowBookAsync(memberId, bookId));
 
-        Assert.Equal(50001, error.Number);
+        Assert.Equal(400, error.StatusCode);
         Assert.Contains("inactive", error.Message);
     }
 
     [Fact]
-    public async Task FourthActiveLoan_FailsWith50001()
+    public async Task FourthActiveLoan_FailsWith400()
     {
         var memberId = await CreateMemberAsync();
         var bookIds = new List<int>();
@@ -89,10 +91,10 @@ public sealed class LibraryRepositoryTests
         await Repository.BorrowBookAsync(memberId, bookIds[1]);
         await Repository.BorrowBookAsync(memberId, bookIds[2]);
 
-        var error = await Assert.ThrowsAsync<SqlException>(
+        var error = await Assert.ThrowsAsync<LibraryException>(
             () => Repository.BorrowBookAsync(memberId, bookIds[3]));
 
-        Assert.Equal(50001, error.Number);
+        Assert.Equal(400, error.StatusCode);
         Assert.Contains("active loan limit", error.Message);
     }
 
@@ -159,9 +161,9 @@ public sealed class LibraryRepositoryTests
         var returned = ParseObject(await Repository.ReturnBookAsync(loanId));
         Assert.Equal(1.50m, returned.GetProperty("FineAmount").GetDecimal());
 
-        var blocked = await Assert.ThrowsAsync<SqlException>(
+        var blocked = await Assert.ThrowsAsync<LibraryException>(
             () => Repository.BorrowBookAsync(memberId, secondBookId));
-        Assert.Equal(50001, blocked.Number);
+        Assert.Equal(400, blocked.StatusCode);
         Assert.Contains("unpaid fines", blocked.Message);
 
         var paid = ParseObject(await Repository.PayMemberFinesAsync(memberId));
@@ -210,46 +212,46 @@ public sealed class LibraryRepositoryTests
     }
 
     [Fact]
-    public async Task UnknownMemberBorrow_Returns50002()
+    public async Task UnknownMemberBorrow_Returns404()
     {
         var bookId = await CreateBookAsync();
 
-        var error = await Assert.ThrowsAsync<SqlException>(
+        var error = await Assert.ThrowsAsync<LibraryException>(
             () => Repository.BorrowBookAsync(999_999, bookId));
 
-        Assert.Equal(50002, error.Number);
+        Assert.Equal(404, error.StatusCode);
         Assert.Contains("Member not found", error.Message);
     }
 
     [Fact]
-    public async Task UnknownBookBorrow_Returns50002()
+    public async Task UnknownBookBorrow_Returns404()
     {
         var memberId = await CreateMemberAsync();
 
-        var error = await Assert.ThrowsAsync<SqlException>(
+        var error = await Assert.ThrowsAsync<LibraryException>(
             () => Repository.BorrowBookAsync(memberId, 999_999));
 
-        Assert.Equal(50002, error.Number);
+        Assert.Equal(404, error.StatusCode);
         Assert.Contains("Book not found", error.Message);
     }
 
     [Fact]
-    public async Task UnknownLoanReturn_Returns50002()
+    public async Task UnknownLoanReturn_Returns404()
     {
-        var error = await Assert.ThrowsAsync<SqlException>(
+        var error = await Assert.ThrowsAsync<LibraryException>(
             () => Repository.ReturnBookAsync(999_999));
 
-        Assert.Equal(50002, error.Number);
+        Assert.Equal(404, error.StatusCode);
         Assert.Contains("Loan not found", error.Message);
     }
 
     [Fact]
-    public async Task UnknownMemberPayFines_Returns50002()
+    public async Task UnknownMemberPayFines_Returns404()
     {
-        var error = await Assert.ThrowsAsync<SqlException>(
+        var error = await Assert.ThrowsAsync<LibraryException>(
             () => Repository.PayMemberFinesAsync(999_999));
 
-        Assert.Equal(50002, error.Number);
+        Assert.Equal(404, error.StatusCode);
         Assert.Contains("Member not found", error.Message);
     }
 
@@ -269,57 +271,55 @@ public sealed class LibraryRepositoryTests
     {
         var suffix = Guid.NewGuid().ToString("N");
 
-        await using var connection = new SqlConnection(_fixture.ConnectionString);
+        await using var connection = new SqliteConnection(_fixture.ConnectionString);
         await connection.OpenAsync();
         await using var command = connection.CreateCommand();
         command.CommandText = """
-            SET QUOTED_IDENTIFIER ON;
-            INSERT dbo.Members (FullName, Email, IsActive)
-            OUTPUT INSERTED.MemberId
-            VALUES (@FullName, @Email, @IsActive);
+            INSERT INTO Members (FullName, Email, IsActive)
+            VALUES (@FullName, @Email, @IsActive)
+            RETURNING MemberId;
             """;
         command.Parameters.AddWithValue("@FullName", $"Test Member {suffix}");
         command.Parameters.AddWithValue("@Email", $"{suffix}@test.local");
         command.Parameters.AddWithValue("@IsActive", isActive);
 
-        return (int)(await command.ExecuteScalarAsync())!;
+        return (int)(long)(await command.ExecuteScalarAsync())!;
     }
 
     private async Task<int> CreateBookAsync()
     {
         var suffix = Guid.NewGuid().ToString("N")[..12];
 
-        await using var connection = new SqlConnection(_fixture.ConnectionString);
+        await using var connection = new SqliteConnection(_fixture.ConnectionString);
         await connection.OpenAsync();
         await using var command = connection.CreateCommand();
         command.CommandText = """
-            SET QUOTED_IDENTIFIER ON;
-            INSERT dbo.Books (Title, Author, Isbn, IsAvailable)
-            OUTPUT INSERTED.BookId
-            VALUES (@Title, @Author, @Isbn, 1);
+            INSERT INTO Books (Title, Author, Isbn, IsAvailable)
+            VALUES (@Title, @Author, @Isbn, 1)
+            RETURNING BookId;
             """;
         command.Parameters.AddWithValue("@Title", $"Test Book {suffix}");
         command.Parameters.AddWithValue("@Author", "Test Author");
         command.Parameters.AddWithValue("@Isbn", $"TEST-{suffix}");
 
-        return (int)(await command.ExecuteScalarAsync())!;
+        return (int)(long)(await command.ExecuteScalarAsync())!;
     }
 
     private async Task MoveLoanIntoPastAsync(int loanId, int daysLate)
     {
-        await using var connection = new SqlConnection(_fixture.ConnectionString);
+        await using var connection = new SqliteConnection(_fixture.ConnectionString);
         await connection.OpenAsync();
         await using var command = connection.CreateCommand();
+        var now = DateTime.UtcNow;
         command.CommandText = """
-            SET QUOTED_IDENTIFIER ON;
-            DECLARE @Now datetime2(0) = SYSUTCDATETIME();
-            UPDATE dbo.Loans
-            SET BorrowedAt = DATEADD(day, -(@DaysLate + 14), @Now),
-                DueAt = DATEADD(day, -@DaysLate, @Now)
+            UPDATE Loans
+            SET BorrowedAt = @BorrowedAt,
+                DueAt = @DueAt
             WHERE LoanId = @LoanId;
             """;
         command.Parameters.AddWithValue("@LoanId", loanId);
-        command.Parameters.AddWithValue("@DaysLate", daysLate);
+        command.Parameters.AddWithValue("@BorrowedAt", now.AddDays(-(daysLate + 14)).ToString("O"));
+        command.Parameters.AddWithValue("@DueAt", now.AddDays(-daysLate).ToString("O"));
 
         Assert.Equal(1, await command.ExecuteNonQueryAsync());
     }

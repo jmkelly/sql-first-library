@@ -59,22 +59,22 @@ underneath.
 
 1. **One contract, ten implementations.** Same routes, same JSON names, same errors,
    same seed data. Proof: `docs/CONTRACT.md` and the shared integration checks.
-2. **The architecture is the variable.** SQL-first puts the rules in T-SQL; Dapper keeps
+2. **The architecture is the variable.** SQL-first puts the rules in SQLite triggers and views; Dapper keeps
    SQL visible in C#; EF Core tracks a model; DDD guards aggregates; CQRS splits reads;
    event sourcing keeps the log. Proof: the pattern card and code sample update as you
    switch.
 3. **The interface is the evidence.** The catalogue card shows the live database, the
    selected pattern's rules and schema, and the current code shape. Proof: every borrow,
    return and payment goes through the selected backend.
-4. **One command starts the lab.** `./scripts/run-all.sh` starts SQL Server, every
-   backend and the hub; the pattern selector switches between them. Proof:
+4. **One command starts the lab.** `./scripts/run-all.sh` starts every
+   SQLite-backed backend and the hub; the pattern selector switches between them. Proof:
    `http://localhost:5080`.
 
 ## Voice
 
 | Trait | Do | Don't |
 | --- | --- | --- |
-| Plain, not simplistic | "The rules live in T-SQL." | "Leverage a seamless lending workflow." |
+| Plain, not simplistic | "The rules live in SQLite." | "Leverage a seamless lending workflow." |
 | Precise, not pedantic | "50002 is a 404." | "The system surfaces a not-found condition." |
 | Warm, not cute | "Ada has $3.50 in fines." | "Ada's wallet is feeling a little light!" |
 | Direct, not curt | "Choose a member first." | "Please be advised that a member selection is required." |

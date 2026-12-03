@@ -78,41 +78,39 @@ The rules are identical in every folder:
 
 ## Run all ten
 
-Docker is required (the shared SQL Server 2022 container is started for you):
+No Docker and no database server. Each backend owns a SQLite file.
 
 ```bash
 ./scripts/run-all.sh
 # open http://localhost:5080
 ```
 
-The script starts one SQL Server, then every pattern backend on its port, then the hub.
-Use the pattern selector in the masthead to switch backends. The UI reloads the library
-through the hub proxy, so there is no CORS and no second frontend to maintain.
+The script starts every pattern backend on its port, then the hub. Use the pattern
+selector in the masthead to switch backends. The UI reloads the library through the hub
+proxy, so there is no CORS and no second frontend to maintain.
 
 Stop the app processes:
 
 ```bash
 ./scripts/stop-all.sh
-# also stop SQL Server:
-./scripts/stop-all.sh --sql
 ```
 
-Logs land in `.run/<slug>.log`.
+Logs land in `.run/<slug>.log`. SQLite files land in `.run/data/` by default.
 
 ### Run one pattern on its own
 
-Every folder is a standalone .NET solution and still starts SQL Server on demand through
-Testcontainers if no connection string is configured.
+Every folder is a standalone .NET solution. If no connection string is configured, the
+app creates its SQLite file under its output `data` folder.
 
 ```bash
 dotnet run --project patterns/ddd/src/TheStacks.Ddd.Web
 # API on http://localhost:5087
 ```
 
-To use the compose server instead:
+Point one app at a specific file:
 
 ```bash
-export STACKS_CONNECTION_STRING="Server=localhost,1433;User Id=sa;Password=Stacks_demo_2026!;TrustServerCertificate=True;Encrypt=False"
+export STACKS_CONNECTION_STRING="Data Source=/tmp/stacks-ddd.db"
 dotnet run --project patterns/ddd/src/TheStacks.Ddd.Web
 ```
 
@@ -120,9 +118,9 @@ Each pattern's README has its own run and test commands.
 
 ## Develop
 
-Each pattern is deliberately independent: its own solution, projects, database, tests
+Each pattern is deliberately independent: its own solution, projects, SQLite file, tests
 and package choices. Do not add cross-pattern project references. The shared pieces are
-the UI/hub, the contract, the seed rules, and the SQL Server test harness.
+the UI/hub, the contract, the seed rules, and the disposable SQLite test file.
 
 ```bash
 dotnet build patterns/sql-first/TheStacks.SqlFirst.slnx
@@ -135,17 +133,15 @@ Run everything:
 ./scripts/verify.sh
 ```
 
-The verification script starts the compose SQL Server, builds the hub, and runs every
-pattern solution against a real SQL Server. Tests reuse `STACKS_TEST_CONNECTION_STRING`
-when it is set; otherwise each test project starts one Testcontainers instance.
+The verification script builds the hub and runs every pattern solution against temporary
+SQLite files. No Docker, no server, no Testcontainers.
 
 ## Layout
 
 ```text
 TheStacks.slnx                     hub, shared, and every pattern (generated after the merge)
-compose.yaml                       one SQL Server 2022 for the whole lab
 hub/TheStacks.Hub/                 shared UI + /api/patterns + /proxy/{slug}/...
-shared/TheStacks.Testing/          SQL Server fixture used by pattern tests
+shared/TheStacks.Testing/          disposable SQLite file for pattern tests
 patterns/sql-first/                each folder is a standalone solution
 patterns/dapper/
 patterns/ef-core/
@@ -180,9 +176,9 @@ The visual system is documented in [PRODUCT.md](PRODUCT.md) and [DESIGN.md](DESI
 ## Definition of done
 
 - [x] The hub serves the shared UI and proxies all ten pattern slugs.
-- [x] SQL-first preserves its original stored-procedure behaviour.
+- [x] SQL-first keeps its lending rules in SQLite triggers and SQL views.
 - [ ] Every pattern folder builds as its own solution.
-- [ ] Every pattern passes its integration tests against a real SQL Server.
+- [ ] Every pattern passes its integration tests against a real SQLite file.
 - [ ] Every pattern returns the exact contract, including PascalCase JSON and errors.
 - [ ] `./scripts/run-all.sh` starts the lab and the pattern selector switches cleanly.
 - [ ] README, `AGENTS.md`, `docs/CONTRACT.md` and `docs/PATTERNS.md` stay accurate.

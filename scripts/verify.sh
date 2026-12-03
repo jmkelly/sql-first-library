@@ -3,10 +3,10 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-export STACKS_CONNECTION_STRING="${STACKS_CONNECTION_STRING:-Server=localhost,1433;User Id=sa;Password=Stacks_demo_2026!;TrustServerCertificate=True;Encrypt=False}"
-export STACKS_TEST_CONNECTION_STRING="${STACKS_TEST_CONNECTION_STRING:-$STACKS_CONNECTION_STRING}"
-
-docker compose up -d --wait
+unset STACKS_CONNECTION_STRING
+unset STACKS_TEST_CONNECTION_STRING
+export STACKS_DB_DIR="${STACKS_DB_DIR:-$PWD/.run/test-data}"
+mkdir -p "$STACKS_DB_DIR"
 
 echo "== Hub =="
 dotnet build hub/TheStacks.Hub/TheStacks.Hub.csproj --nologo
