@@ -10,6 +10,7 @@ docker compose up -d --wait
 
 echo "== Hub =="
 dotnet build hub/TheStacks.Hub/TheStacks.Hub.csproj --nologo
+dotnet test hub/TheStacks.Hub.Tests/TheStacks.Hub.Tests.csproj --nologo
 
 for solution in patterns/*/*.slnx; do
   [[ -e "$solution" ]] || continue

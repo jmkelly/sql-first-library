@@ -59,7 +59,8 @@ app.Map("/proxy/{slug}/{**path}", async (
         if (header.Key.Equals("Host", StringComparison.OrdinalIgnoreCase)
             || header.Key.Equals("Content-Length", StringComparison.OrdinalIgnoreCase)
             || header.Key.Equals("Content-Type", StringComparison.OrdinalIgnoreCase)
-            || header.Key.Equals("Transfer-Encoding", StringComparison.OrdinalIgnoreCase))
+            || header.Key.Equals("Transfer-Encoding", StringComparison.OrdinalIgnoreCase)
+            || header.Key.Equals("Accept-Encoding", StringComparison.OrdinalIgnoreCase))
         {
             continue;
         }
