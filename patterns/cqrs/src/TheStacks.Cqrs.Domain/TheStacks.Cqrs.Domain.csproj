@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>TheStacks.Cqrs.Domain</RootNamespace>
+  </PropertyGroup>
+
+</Project>
