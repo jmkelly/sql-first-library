@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TheStacks.Ddd.Domain/TheStacks.Ddd.Domain.csproj" />
+    <Project Path="src/TheStacks.Ddd.Infrastructure/TheStacks.Ddd.Infrastructure.csproj" />
+    <Project Path="src/TheStacks.Ddd.Web/TheStacks.Ddd.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TheStacks.Ddd.Tests/TheStacks.Ddd.Tests.csproj" />
+  </Folder>
+</Solution>
