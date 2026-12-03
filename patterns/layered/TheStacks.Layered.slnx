@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TheStacks.Layered.Domain/TheStacks.Layered.Domain.csproj" />
+    <Project Path="src/TheStacks.Layered.Application/TheStacks.Layered.Application.csproj" />
+    <Project Path="src/TheStacks.Layered.Infrastructure/TheStacks.Layered.Infrastructure.csproj" />
+    <Project Path="src/TheStacks.Layered.Web/TheStacks.Layered.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TheStacks.Layered.Tests/TheStacks.Layered.Tests.csproj" />
+  </Folder>
+</Solution>
