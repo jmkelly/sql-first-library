@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TheStacks.EventSourcing.Domain/TheStacks.EventSourcing.Domain.csproj" />
+    <Project Path="src/TheStacks.EventSourcing.Infrastructure/TheStacks.EventSourcing.Infrastructure.csproj" />
+    <Project Path="src/TheStacks.EventSourcing.Web/TheStacks.EventSourcing.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TheStacks.EventSourcing.Tests/TheStacks.EventSourcing.Tests.csproj" />
+  </Folder>
+</Solution>
