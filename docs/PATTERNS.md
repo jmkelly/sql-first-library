@@ -22,7 +22,7 @@ The same catalogue, the same lending rules, the same API. Only the seams move.
 The database is the product. Eligibility, due dates, limits, fines and payment live in
 SQLite triggers and named SQL commands. The C# binds ids, runs the SQL, and returns the
 JSON that SQLite projects from views. SQLite has no stored procedures, so this folder
-uses triggers where SQL Server used procs. It is still the fat-database reference for
+uses triggers where a server database would use procs. It is still the fat-database reference for
 every other folder.
 
 **Reach for it when:** the data is the invariant, the team is SQL-strong, and multiple

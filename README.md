@@ -14,7 +14,7 @@ browser (one shared catalogue UI)
         v
 hub :5080  ──  /proxy/{slug}/...  ──>  pattern backend :5081…5090
                                          |
-                                         +── SQL-first: stored procedures in T-SQL
+                                         +── SQL-first: SQLite triggers and SQL views
                                          +── Dapper: explicit SQL, C# rules
                                          +── EF Core: tracked entities, LINQ
                                          +── Layered: controllers → services → repositories
@@ -30,7 +30,7 @@ hub :5080  ──  /proxy/{slug}/...  ──>  pattern backend :5081…5090
 
 | Pattern | Folder | What the folder demonstrates |
 | --- | --- | --- |
-| **SQL-first** | [`patterns/sql-first`](patterns/sql-first) | Fat database, thin app. Every rule is a stored procedure; C# passes JSON through. |
+| **SQL-first** | [`patterns/sql-first`](patterns/sql-first) | Fat database, thin app. Triggers and SQL views own the rules; C# binds ids and passes JSON through. |
 | **Dapper** | [`patterns/dapper`](patterns/dapper) | Micro-ORM. Hand-written SQL stays visible; a transaction-script service owns the rules. |
 | **EF Core** | [`patterns/ef-core`](patterns/ef-core) | ORM-first. Tracked entities and LINQ, with a small service over the model. |
 | **Layered** | [`patterns/layered`](patterns/layered) | Classic N-tier. Controllers, application service, repositories. |
