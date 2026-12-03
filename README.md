@@ -27,8 +27,10 @@ SQL Server 2022 test container (Testcontainers, started on demand)
 
 ## Screenshots
 
-Seeded demo state: Ada has an unpaid `$3.50` fine from a late return, Grace has two active
-loans (one three days overdue), and four of the eight books are on the shelf.
+Screenshot state: Ada has an unpaid `$3.50` fine from a late return, Grace has two active
+loans (one three days overdue), and four of the eight books are on the shelf. The bootstrap
+seeds the eight books and three members; the five loans are created through the API, with two
+loans back-dated in SQL so the ledger shows an overdue return and an outstanding fine.
 
 | Desktop | Dark mode |
 | --- | --- |
@@ -133,15 +135,18 @@ returns the scalar JSON string (`"[]"` if a list proc returns null).
 
 One `wwwroot/index.html`, no build step, no CDN:
 
-- editorial masthead with a shelf mark, product name and live SQL Server status;
+- reading-room green masthead with a stack mark, product name and live SQL Server status;
+- catalogue card in the hero with the live database, ruled schema facts and a stamped connection;
 - metric strip for books on the shelf, active loans, active members and outstanding fines;
-- books grid: title/author/availability, member selector, Borrow action;
-- members register: active loans and outstanding fines, Pay fines action;
-- loan ledger: active and returned, All/Active/Returned filters, Return action;
+- catalogue grid: title/author/availability, member selector, Borrow action; on-loan cards show
+  the due date or lateness instead of an action;
+- member register: active loans, next due date, outstanding fines and Pay fines;
+- loan ledger: active and returned, All/Active/Returned filters, overdue stamp, Return action;
 - toast/banner for API errors (shows the SQL error message);
 - responsive and readable in light/dark mode, with a compact catalogue list on phones.
 
-The visual system is documented in [PRODUCT.md](PRODUCT.md) and [DESIGN.md](DESIGN.md).
+The visual system is documented in [PRODUCT.md](PRODUCT.md) and [DESIGN.md](DESIGN.md). The seed is
+the green glass of a reading-room lamp; oxblood is reserved for overdue loans and unpaid fines.
 
 ## Run
 
