@@ -74,7 +74,14 @@ public sealed class LibraryRepository
         command.CommandText = commandText;
         command.Parameters.AddRange(parameters);
 
-        var result = await command.ExecuteScalarAsync(ct);
-        return result as string ?? emptyResult;
+        // FOR JSON returns a single nvarchar(max) value. ExecuteScalar truncates
+        // large JSON payloads, so read the value through a data reader instead.
+        await using var reader = await command.ExecuteReaderAsync(ct);
+        if (!await reader.ReadAsync(ct) || reader.IsDBNull(0))
+        {
+            return emptyResult;
+        }
+
+        return reader.GetString(0);
     }
 }

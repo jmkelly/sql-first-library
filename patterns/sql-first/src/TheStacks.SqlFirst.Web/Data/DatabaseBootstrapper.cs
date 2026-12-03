@@ -168,15 +168,21 @@ public static partial class DatabaseBootstrapper
         BEGIN
             SET NOCOUNT ON;
 
-            SELECT
-                b.BookId,
-                b.Title,
-                b.Author,
-                b.Isbn,
-                b.IsAvailable
-            FROM dbo.Books AS b
-            ORDER BY b.Title
-            FOR JSON PATH;
+            -- Select through nvarchar(max): a bare FOR JSON result is truncated
+            -- at 2033 characters by SqlClient for procedure result sets.
+            DECLARE @json nvarchar(max) = (
+                SELECT
+                    b.BookId,
+                    b.Title,
+                    b.Author,
+                    b.Isbn,
+                    b.IsAvailable
+                FROM dbo.Books AS b
+                ORDER BY b.Title
+                FOR JSON PATH
+            );
+
+            SELECT @json;
         END;
         GO
 
@@ -185,20 +191,24 @@ public static partial class DatabaseBootstrapper
         BEGIN
             SET NOCOUNT ON;
 
-            SELECT
-                m.MemberId,
-                m.FullName,
-                m.Email,
-                m.IsActive,
-                m.JoinedAt,
-                (SELECT COUNT(*)
-                 FROM dbo.Loans AS l
-                 WHERE l.MemberId = m.MemberId
-                   AND l.ReturnedAt IS NULL) AS ActiveLoans,
-                dbo.fn_OutstandingFineBalance(m.MemberId) AS OutstandingFines
-            FROM dbo.Members AS m
-            ORDER BY m.FullName
-            FOR JSON PATH;
+            DECLARE @json nvarchar(max) = (
+                SELECT
+                    m.MemberId,
+                    m.FullName,
+                    m.Email,
+                    m.IsActive,
+                    m.JoinedAt,
+                    (SELECT COUNT(*)
+                     FROM dbo.Loans AS l
+                     WHERE l.MemberId = m.MemberId
+                       AND l.ReturnedAt IS NULL) AS ActiveLoans,
+                    dbo.fn_OutstandingFineBalance(m.MemberId) AS OutstandingFines
+                FROM dbo.Members AS m
+                ORDER BY m.FullName
+                FOR JSON PATH
+            );
+
+            SELECT @json;
         END;
         GO
 
@@ -208,28 +218,32 @@ public static partial class DatabaseBootstrapper
         BEGIN
             SET NOCOUNT ON;
 
-            SELECT
-                l.LoanId,
-                l.MemberId,
-                m.FullName AS MemberName,
-                l.BookId,
-                b.Title AS BookTitle,
-                l.BorrowedAt,
-                l.DueAt,
-                l.ReturnedAt,
-                l.FineAmount,
-                l.FinePaid,
-                CASE
-                    WHEN l.ReturnedAt IS NULL AND SYSUTCDATETIME() > l.DueAt
-                        THEN DATEDIFF(day, l.DueAt, SYSUTCDATETIME())
-                    ELSE 0
-                END AS DaysOverdue
-            FROM dbo.Loans AS l
-            INNER JOIN dbo.Members AS m ON m.MemberId = l.MemberId
-            INNER JOIN dbo.Books AS b ON b.BookId = l.BookId
-            WHERE @MemberId IS NULL OR l.MemberId = @MemberId
-            ORDER BY l.BorrowedAt DESC
-            FOR JSON PATH;
+            DECLARE @json nvarchar(max) = (
+                SELECT
+                    l.LoanId,
+                    l.MemberId,
+                    m.FullName AS MemberName,
+                    l.BookId,
+                    b.Title AS BookTitle,
+                    l.BorrowedAt,
+                    l.DueAt,
+                    l.ReturnedAt,
+                    l.FineAmount,
+                    l.FinePaid,
+                    CASE
+                        WHEN l.ReturnedAt IS NULL AND SYSUTCDATETIME() > l.DueAt
+                            THEN DATEDIFF(day, l.DueAt, SYSUTCDATETIME())
+                        ELSE 0
+                    END AS DaysOverdue
+                FROM dbo.Loans AS l
+                INNER JOIN dbo.Members AS m ON m.MemberId = l.MemberId
+                INNER JOIN dbo.Books AS b ON b.BookId = l.BookId
+                WHERE @MemberId IS NULL OR l.MemberId = @MemberId
+                ORDER BY l.BorrowedAt DESC
+                FOR JSON PATH
+            );
+
+            SELECT @json;
         END;
         GO
 
@@ -316,12 +330,16 @@ public static partial class DatabaseBootstrapper
 
             COMMIT TRANSACTION;
 
-            SELECT
-                @LoanId AS LoanId,
-                @MemberId AS MemberId,
-                @BookId AS BookId,
-                @DueAt AS DueAt
-            FOR JSON PATH, WITHOUT_ARRAY_WRAPPER;
+            DECLARE @json nvarchar(max) = (
+                SELECT
+                    @LoanId AS LoanId,
+                    @MemberId AS MemberId,
+                    @BookId AS BookId,
+                    @DueAt AS DueAt
+                FOR JSON PATH, WITHOUT_ARRAY_WRAPPER
+            );
+
+            SELECT @json;
         END;
         GO
 
@@ -381,12 +399,16 @@ public static partial class DatabaseBootstrapper
 
             COMMIT TRANSACTION;
 
-            SELECT
-                @LoanId AS LoanId,
-                @DaysLate AS DaysLate,
-                @FineAmount AS FineAmount,
-                @Now AS ReturnedAt
-            FOR JSON PATH, WITHOUT_ARRAY_WRAPPER;
+            DECLARE @json nvarchar(max) = (
+                SELECT
+                    @LoanId AS LoanId,
+                    @DaysLate AS DaysLate,
+                    @FineAmount AS FineAmount,
+                    @Now AS ReturnedAt
+                FOR JSON PATH, WITHOUT_ARRAY_WRAPPER
+            );
+
+            SELECT @json;
         END;
         GO
 
@@ -420,10 +442,14 @@ public static partial class DatabaseBootstrapper
 
             COMMIT TRANSACTION;
 
-            SELECT
-                @MemberId AS MemberId,
-                @AmountPaid AS AmountPaid
-            FOR JSON PATH, WITHOUT_ARRAY_WRAPPER;
+            DECLARE @json nvarchar(max) = (
+                SELECT
+                    @MemberId AS MemberId,
+                    @AmountPaid AS AmountPaid
+                FOR JSON PATH, WITHOUT_ARRAY_WRAPPER
+            );
+
+            SELECT @json;
         END;
         """;
 }
