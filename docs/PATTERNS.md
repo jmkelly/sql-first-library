@@ -104,6 +104,23 @@ even though deployment is simple.
 **Reach for it when:** you want bounded contexts but do not yet need independent
 services.
 
+## Choosing between them
+
+| If the hard part is… | Start with | Then consider |
+| --- | --- | --- |
+| the rules themselves, and SQL is the team's strength | SQL-first | keep the procs, add contract tests |
+| explicit SQL and predictable queries without an ORM | Dapper | vertical slices if the feature count grows |
+| getting a working model quickly | EF Core | layered or clean if the app grows |
+| request tracing through many layers | Vertical slice | clean if the domain needs protecting |
+| the domain outliving the framework | Clean | tactical DDD for the model itself |
+| complex invariants and a shared language | Tactical DDD | CQRS when reads diverge |
+| read/write shapes pulling apart | CQRS | event sourcing if history matters |
+| audit, history and rebuildable state | Event sourcing | CQRS for the read side |
+| bounded contexts without distributed operations | Modular monolith | split a module out only when it earns it |
+
+None of these is a maturity ladder. SQL-first is not "less advanced" than DDD, and DDD
+is not free. The point of the lab is to make the trade visible before you pay for it.
+
 ## Deliberately shared
 
 - The static UI and its design system (`hub/TheStacks.Hub/wwwroot`).
