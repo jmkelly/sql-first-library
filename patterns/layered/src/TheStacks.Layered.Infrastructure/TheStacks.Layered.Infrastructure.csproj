@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TheStacks.Layered.Application\TheStacks.Layered.Application.csproj" />
+    <ProjectReference Include="..\TheStacks.Layered.Domain\TheStacks.Layered.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\TheStacks.Layered.Domain\TheStacks.Layered.Domain.csproj" />
+  </ItemGroup>
+
+</Project>
