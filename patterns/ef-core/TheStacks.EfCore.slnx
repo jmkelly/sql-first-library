@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TheStacks.EfCore.Web/TheStacks.EfCore.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TheStacks.EfCore.Tests/TheStacks.EfCore.Tests.csproj" />
+  </Folder>
+</Solution>
