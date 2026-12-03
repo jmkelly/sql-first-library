@@ -12,6 +12,7 @@ namespace TheStacks.ModularMonolith.Web;
 public sealed class DatabaseHost
 {
     public const string DefaultFileName = "StacksModularMonolith.db";
+    public const string LogicalName = "StacksModularMonolith";
 
     private readonly IConfiguration _configuration;
     private readonly ILogger<DatabaseHost> _logger;
@@ -24,7 +25,7 @@ public sealed class DatabaseHost
 
     public string ConnectionString { get; private set; } = string.Empty;
 
-    public string DatabaseName { get; private set; } = DefaultFileName;
+    public string DatabaseName { get; private set; } = LogicalName;
 
     public Task StartAsync(CancellationToken cancellationToken = default)
     {
@@ -66,11 +67,6 @@ public sealed class DatabaseHost
             }
 
             builder.DataSource = fullPath;
-            DatabaseName = Path.GetFileName(fullPath);
-        }
-        else
-        {
-            DatabaseName = builder.DataSource;
         }
 
         ConnectionString = builder.ToString();

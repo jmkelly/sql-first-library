@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Configuration;
+using TheStacks.ModularMonolith.Web;
 
 namespace TheStacks.ModularMonolith.Tests;
 
@@ -21,7 +22,7 @@ public sealed class ModularMonolithFixture : IAsyncLifetime
 
     public string DatabasePath { get; private set; } = string.Empty;
 
-    public string DatabaseName => Path.GetFileName(DatabasePath);
+    public string DatabaseName => DatabaseHost.LogicalName;
 
     public string ConnectionString { get; private set; } = string.Empty;
 
