@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TheStacks.Cqrs.Domain/TheStacks.Cqrs.Domain.csproj" />
+    <Project Path="src/TheStacks.Cqrs.Application/TheStacks.Cqrs.Application.csproj" />
+    <Project Path="src/TheStacks.Cqrs.Infrastructure/TheStacks.Cqrs.Infrastructure.csproj" />
+    <Project Path="src/TheStacks.Cqrs.Web/TheStacks.Cqrs.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TheStacks.Cqrs.Tests/TheStacks.Cqrs.Tests.csproj" />
+  </Folder>
+</Solution>
