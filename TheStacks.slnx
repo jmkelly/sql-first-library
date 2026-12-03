@@ -1,0 +1,96 @@
+<Solution>
+  <Folder Name="/hub/">
+    <Project Path="hub/TheStacks.Hub.Tests/TheStacks.Hub.Tests.csproj" />
+    <Project Path="hub/TheStacks.Hub/TheStacks.Hub.csproj" />
+  </Folder>
+  <Folder Name="/patterns/" />
+  <Folder Name="/patterns/clean/" />
+  <Folder Name="/patterns/clean/src/">
+    <Project Path="patterns/clean/src/TheStacks.Clean.Application/TheStacks.Clean.Application.csproj" />
+    <Project Path="patterns/clean/src/TheStacks.Clean.Domain/TheStacks.Clean.Domain.csproj" />
+    <Project Path="patterns/clean/src/TheStacks.Clean.Infrastructure/TheStacks.Clean.Infrastructure.csproj" />
+    <Project Path="patterns/clean/src/TheStacks.Clean.Web/TheStacks.Clean.Web.csproj" />
+  </Folder>
+  <Folder Name="/patterns/clean/tests/">
+    <Project Path="patterns/clean/tests/TheStacks.Clean.Tests/TheStacks.Clean.Tests.csproj" />
+  </Folder>
+  <Folder Name="/patterns/cqrs/" />
+  <Folder Name="/patterns/cqrs/src/">
+    <Project Path="patterns/cqrs/src/TheStacks.Cqrs.Application/TheStacks.Cqrs.Application.csproj" />
+    <Project Path="patterns/cqrs/src/TheStacks.Cqrs.Domain/TheStacks.Cqrs.Domain.csproj" />
+    <Project Path="patterns/cqrs/src/TheStacks.Cqrs.Infrastructure/TheStacks.Cqrs.Infrastructure.csproj" />
+    <Project Path="patterns/cqrs/src/TheStacks.Cqrs.Web/TheStacks.Cqrs.Web.csproj" />
+  </Folder>
+  <Folder Name="/patterns/cqrs/tests/">
+    <Project Path="patterns/cqrs/tests/TheStacks.Cqrs.Tests/TheStacks.Cqrs.Tests.csproj" />
+  </Folder>
+  <Folder Name="/patterns/dapper/" />
+  <Folder Name="/patterns/dapper/src/">
+    <Project Path="patterns/dapper/src/TheStacks.Dapper.Web/TheStacks.Dapper.Web.csproj" />
+  </Folder>
+  <Folder Name="/patterns/dapper/tests/">
+    <Project Path="patterns/dapper/tests/TheStacks.Dapper.Tests/TheStacks.Dapper.Tests.csproj" />
+  </Folder>
+  <Folder Name="/patterns/ddd/" />
+  <Folder Name="/patterns/ddd/src/">
+    <Project Path="patterns/ddd/src/TheStacks.Ddd.Domain/TheStacks.Ddd.Domain.csproj" />
+    <Project Path="patterns/ddd/src/TheStacks.Ddd.Infrastructure/TheStacks.Ddd.Infrastructure.csproj" />
+    <Project Path="patterns/ddd/src/TheStacks.Ddd.Web/TheStacks.Ddd.Web.csproj" />
+  </Folder>
+  <Folder Name="/patterns/ddd/tests/">
+    <Project Path="patterns/ddd/tests/TheStacks.Ddd.Tests/TheStacks.Ddd.Tests.csproj" />
+  </Folder>
+  <Folder Name="/patterns/ef-core/" />
+  <Folder Name="/patterns/ef-core/src/">
+    <Project Path="patterns/ef-core/src/TheStacks.EfCore.Web/TheStacks.EfCore.Web.csproj" />
+  </Folder>
+  <Folder Name="/patterns/ef-core/tests/">
+    <Project Path="patterns/ef-core/tests/TheStacks.EfCore.Tests/TheStacks.EfCore.Tests.csproj" />
+  </Folder>
+  <Folder Name="/patterns/event-sourcing/" />
+  <Folder Name="/patterns/event-sourcing/src/">
+    <Project Path="patterns/event-sourcing/src/TheStacks.EventSourcing.Domain/TheStacks.EventSourcing.Domain.csproj" />
+    <Project Path="patterns/event-sourcing/src/TheStacks.EventSourcing.Infrastructure/TheStacks.EventSourcing.Infrastructure.csproj" />
+    <Project Path="patterns/event-sourcing/src/TheStacks.EventSourcing.Web/TheStacks.EventSourcing.Web.csproj" />
+  </Folder>
+  <Folder Name="/patterns/event-sourcing/tests/">
+    <Project Path="patterns/event-sourcing/tests/TheStacks.EventSourcing.Tests/TheStacks.EventSourcing.Tests.csproj" />
+  </Folder>
+  <Folder Name="/patterns/layered/" />
+  <Folder Name="/patterns/layered/src/">
+    <Project Path="patterns/layered/src/TheStacks.Layered.Application/TheStacks.Layered.Application.csproj" />
+    <Project Path="patterns/layered/src/TheStacks.Layered.Domain/TheStacks.Layered.Domain.csproj" />
+    <Project Path="patterns/layered/src/TheStacks.Layered.Infrastructure/TheStacks.Layered.Infrastructure.csproj" />
+    <Project Path="patterns/layered/src/TheStacks.Layered.Web/TheStacks.Layered.Web.csproj" />
+  </Folder>
+  <Folder Name="/patterns/layered/tests/">
+    <Project Path="patterns/layered/tests/TheStacks.Layered.Tests/TheStacks.Layered.Tests.csproj" />
+  </Folder>
+  <Folder Name="/patterns/modular-monolith/" />
+  <Folder Name="/patterns/modular-monolith/src/">
+    <Project Path="patterns/modular-monolith/src/TheStacks.ModularMonolith.Catalog/TheStacks.ModularMonolith.Catalog.csproj" />
+    <Project Path="patterns/modular-monolith/src/TheStacks.ModularMonolith.Lending/TheStacks.ModularMonolith.Lending.csproj" />
+    <Project Path="patterns/modular-monolith/src/TheStacks.ModularMonolith.Membership/TheStacks.ModularMonolith.Membership.csproj" />
+    <Project Path="patterns/modular-monolith/src/TheStacks.ModularMonolith.Web/TheStacks.ModularMonolith.Web.csproj" />
+  </Folder>
+  <Folder Name="/patterns/modular-monolith/tests/">
+    <Project Path="patterns/modular-monolith/tests/TheStacks.ModularMonolith.Tests/TheStacks.ModularMonolith.Tests.csproj" />
+  </Folder>
+  <Folder Name="/patterns/sql-first/" />
+  <Folder Name="/patterns/sql-first/src/">
+    <Project Path="patterns/sql-first/src/TheStacks.SqlFirst.Web/TheStacks.SqlFirst.Web.csproj" />
+  </Folder>
+  <Folder Name="/patterns/sql-first/tests/">
+    <Project Path="patterns/sql-first/tests/TheStacks.SqlFirst.Tests/TheStacks.SqlFirst.Tests.csproj" />
+  </Folder>
+  <Folder Name="/patterns/vertical-slice/" />
+  <Folder Name="/patterns/vertical-slice/src/">
+    <Project Path="patterns/vertical-slice/src/TheStacks.VerticalSlice.Web/TheStacks.VerticalSlice.Web.csproj" />
+  </Folder>
+  <Folder Name="/patterns/vertical-slice/tests/">
+    <Project Path="patterns/vertical-slice/tests/TheStacks.VerticalSlice.Tests/TheStacks.VerticalSlice.Tests.csproj" />
+  </Folder>
+  <Folder Name="/shared/">
+    <Project Path="shared/TheStacks.Testing/TheStacks.Testing.csproj" />
+  </Folder>
+</Solution>
