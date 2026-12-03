@@ -1823,13 +1823,13 @@
                 <h1 id="page-title"><span id="headline-text">A library run by its</span> <em id="headline-emphasis">database.</em></h1>
                 <p class="hero-lede" id="hero-lede">
                     Borrow, return, and settle fines. The rules that decide who may borrow, when a
-                    book is due, and what a late return costs live in T-SQL. This page binds ids and
-                    renders the JSON.
+                    book is due, and what a late return costs live in SQLite triggers and SQL. This
+                    page binds ids and renders the JSON projections the database builds.
                 </p>
                 <p class="hero-meta" aria-label="Architecture">
                     <span id="meta-family">Fat database</span>
-                    <span id="meta-access">Microsoft.Data.SqlClient</span>
-                    <span id="meta-engine">SQL Server 2022</span>
+                    <span id="meta-access">Named SQL + triggers</span>
+                    <span id="meta-engine">SQLite</span>
                 </p>
             </div>
 
@@ -1846,13 +1846,13 @@
                     <strong id="database-name">StacksSqlFirst</strong>
                 </div>
                 <dl class="catalogue-facts">
-                    <div><dt>Engine</dt><dd id="fact-engine">SQL Server 2022</dd></div>
-                    <div><dt>Rules</dt><dd id="fact-rules">6 stored procedures</dd></div>
-                    <div><dt>Schema</dt><dd id="fact-schema">4 tables · 1 function</dd></div>
-                    <div><dt>App access</dt><dd id="fact-access" class="mono">EXEC dbo.usp_*</dd></div>
+                    <div><dt>Engine</dt><dd id="fact-engine">SQLite</dd></div>
+                    <div><dt>Rules</dt><dd id="fact-rules">Triggers + SQL commands</dd></div>
+                    <div><dt>Schema</dt><dd id="fact-schema">4 tables · 2 views</dd></div>
+                    <div><dt>App access</dt><dd id="fact-access" class="mono">Named SQL + triggers</dd></div>
                 </dl>
-                <code class="catalogue-code" id="catalogue-code">EXEC dbo.usp_GetBooks;</code>
-                <p class="catalogue-foot" id="catalogue-foot">The page reads the proc's JSON as-is.</p>
+                <code class="catalogue-code" id="catalogue-code">INSERT INTO Loans ... RETURNING</code>
+                <p class="catalogue-foot" id="catalogue-foot">The database owns the rules; the app binds ids.</p>
             </aside>
         </section>
 
@@ -1956,8 +1956,8 @@
 <footer class="site-footer">
     <div class="shell footer-inner">
         <span class="footer-brand">The Stacks</span>
-        <span id="footer-stance">C# binds · T-SQL decides · JSON rendered as-is</span>
-        <span id="footer-database">StacksSqlFirst · SQL Server 2022</span>
+        <span id="footer-stance">C# binds · SQLite decides · JSON projected in SQL</span>
+        <span id="footer-database">StacksSqlFirst · SQLite</span>
     </div>
 </footer>
 
@@ -2118,7 +2118,7 @@
             connectionLabel.textContent = 'Connected';
             databaseName.textContent = health.database;
             document.getElementById('footer-database').textContent =
-                `${health.database} · ${state.patternInfo?.engine ?? 'SQL Server 2022'}`;
+                `${health.database} · ${state.patternInfo?.engine ?? 'SQLite'}`;
         } catch {
             dbStatus.className = 'status error';
             dbStatusText.textContent = 'Offline';
@@ -2128,7 +2128,7 @@
             connectionLabel.textContent = 'Offline';
             databaseName.textContent = state.patternInfo?.database ?? '—';
             document.getElementById('footer-database').textContent =
-                `${state.patternInfo?.database ?? '—'} · ${state.patternInfo?.engine ?? 'SQL Server 2022'}`;
+                `${state.patternInfo?.database ?? '—'} · ${state.patternInfo?.engine ?? 'SQLite'}`;
         }
     }
 
