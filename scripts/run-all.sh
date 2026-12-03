@@ -62,9 +62,13 @@ for _ in $(seq 1 90); do
 done
 
 for port in 5081 5082 5083 5084 5085 5086 5087 5088 5089 5090; do
-  if curl -fsS "http://localhost:$port/api/health" >/dev/null 2>&1; then
-    echo "  http://localhost:$port"
-  fi
+  for _ in $(seq 1 30); do
+    if curl -fsS "http://localhost:$port/api/health" >/dev/null 2>&1; then
+      echo "  http://localhost:$port"
+      break
+    fi
+    sleep 1
+  done
 done
 
 echo
