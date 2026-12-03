@@ -1,12 +1,12 @@
 using Microsoft.Data.SqlClient;
 using Testcontainers.MsSql;
 
-namespace SqlFirstLibrary.Web.Data;
+namespace TheStacks.SqlFirst.Web.Data;
 
 /// <summary>
 /// Owns the SQL Server instance for the lifetime of the process.
 /// By default it starts the SQL Server 2022 test container on demand.
-/// Set ConnectionStrings:LibraryDb (or LIBRARY_CONNECTION_STRING) to use
+/// Set ConnectionStrings:StacksSqlFirst (or STACKS_CONNECTION_STRING) to use
 /// an existing server instead.
 /// </summary>
 public sealed class DatabaseHost : IAsyncDisposable
@@ -25,8 +25,8 @@ public sealed class DatabaseHost : IAsyncDisposable
 
     public async Task StartAsync(CancellationToken cancellationToken = default)
     {
-        var configured = _configuration.GetConnectionString("LibraryDb")
-            ?? Environment.GetEnvironmentVariable("LIBRARY_CONNECTION_STRING");
+        var configured = _configuration.GetConnectionString("StacksSqlFirst")
+            ?? Environment.GetEnvironmentVariable("STACKS_CONNECTION_STRING");
 
         if (!string.IsNullOrWhiteSpace(configured))
         {

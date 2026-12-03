@@ -1,5 +1,5 @@
 using Microsoft.Data.SqlClient;
-using SqlFirstLibrary.Web.Data;
+using TheStacks.SqlFirst.Web.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -58,13 +58,28 @@ app.Use(async (context, next) =>
     }
 });
 
-app.UseDefaultFiles();
-app.UseStaticFiles();
+app.MapGet("/", () => Results.Ok(new
+{
+    pattern = "sql-first",
+    hub = "http://localhost:5080/?pattern=sql-first"
+}));
+
+app.MapGet("/api/meta", () => Results.Ok(new
+{
+    slug = "sql-first",
+    name = "SQL-first",
+    family = "Fat database",
+    port = 5081,
+    tagline = "The rules live in T-SQL.",
+    database = DatabaseBootstrapper.DatabaseName,
+    source = "patterns/sql-first"
+}));
 
 app.MapGet("/api/health", () => Results.Ok(new
 {
     status = "ok",
-    database = DatabaseBootstrapper.DatabaseName
+    database = DatabaseBootstrapper.DatabaseName,
+    pattern = "sql-first"
 }));
 
 app.MapGet("/api/books", async (LibraryRepository repository, CancellationToken ct) =>

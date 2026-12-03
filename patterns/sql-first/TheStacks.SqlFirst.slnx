@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TheStacks.SqlFirst.Web/TheStacks.SqlFirst.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TheStacks.SqlFirst.Tests/TheStacks.SqlFirst.Tests.csproj" />
+  </Folder>
+</Solution>

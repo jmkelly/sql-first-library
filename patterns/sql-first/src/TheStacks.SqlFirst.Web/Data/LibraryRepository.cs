@@ -1,7 +1,7 @@
 using System.Data;
 using Microsoft.Data.SqlClient;
 
-namespace SqlFirstLibrary.Web.Data;
+namespace TheStacks.SqlFirst.Web.Data;
 
 /// <summary>
 /// The app tier's only data access. Every call is an inline EXEC of a stored

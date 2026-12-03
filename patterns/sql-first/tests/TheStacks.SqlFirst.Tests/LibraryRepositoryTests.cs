@@ -1,8 +1,8 @@
 using System.Text.Json;
 using Microsoft.Data.SqlClient;
-using SqlFirstLibrary.Web.Data;
+using TheStacks.SqlFirst.Web.Data;
 
-namespace SqlFirstLibrary.Tests;
+namespace TheStacks.SqlFirst.Tests;
 
 [CollectionDefinition("database", DisableParallelization = true)]
 public sealed class DatabaseCollection : ICollectionFixture<MsSqlFixture>

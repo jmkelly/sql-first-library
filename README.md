@@ -1,200 +1,173 @@
-# sql-first-library
+# The Stacks
 
-A deliberately small C# demo of a **thin app tier over a fat database**.
+One library demo. Ten architectures. The same catalogue, the same lending rules, the
+same API — only the seams move.
 
-Library lending is the excuse: members borrow books, return them, and pay late fines.
-Every rule about who may borrow, when a loan is due, and what a return costs lives in
-T-SQL. The C# app routes HTTP, binds parameters, and maps database errors to status codes.
-It has no ORM, no query builder, and no business logic.
+The Stacks is a deliberately small library console: members borrow books, return them,
+and pay late fines. It is also a comparison lab. Every backend under `patterns/` serves
+the identical contract and the same eight books and three members. The hub at
+`http://localhost:5080` lets you switch between them without changing the page.
 
 ```text
-browser (one static HTML page)
+browser (one shared catalogue UI)
         |
         v
-ASP.NET Core minimal API  ──  binds ids, maps SqlException -> HTTP
-        |
-        v
-Microsoft.Data.SqlClient  ──  EXEC dbo.usp_* (inline SQL, parameters only)
-        |
-        v
-SQL Server 2022 test container (Testcontainers, started on demand)
-        |
-        +-- tables, constraints, indexes
-        +-- dbo.fn_OutstandingFineBalance
-        +-- dbo.usp_GetBooks / usp_GetMembers / usp_GetLoans
-        +-- dbo.usp_BorrowBook / usp_ReturnBook / usp_PayMemberFines
+hub :5080  ──  /proxy/{slug}/...  ──>  pattern backend :5081…5090
+                                         |
+                                         +── SQL-first: stored procedures in T-SQL
+                                         +── Dapper: explicit SQL, C# rules
+                                         +── EF Core: tracked entities, LINQ
+                                         +── Layered: controllers → services → repositories
+                                         +── Vertical slice: one feature, one folder
+                                         +── Clean: domain + use cases + ports
+                                         +── Tactical DDD: aggregates and invariants
+                                         +── CQRS: write model + read view
+                                         +── Event sourcing: event log + projections
+                                         +── Modular monolith: bounded contexts, one process
 ```
 
-## Screenshots
+## The patterns
 
-Screenshot state: Ada has an unpaid `$3.50` fine from a late return, Grace has two active
-loans (one three days overdue), and four of the eight books are on the shelf. The bootstrap
-seeds the eight books and three members; the five loans are created through the API, with two
-loans back-dated in SQL so the ledger shows an overdue return and an outstanding fine.
+| Pattern | Folder | What the folder demonstrates |
+| --- | --- | --- |
+| **SQL-first** | [`patterns/sql-first`](patterns/sql-first) | Fat database, thin app. Every rule is a stored procedure; C# passes JSON through. |
+| **Dapper** | [`patterns/dapper`](patterns/dapper) | Micro-ORM. Hand-written SQL stays visible; a transaction-script service owns the rules. |
+| **EF Core** | [`patterns/ef-core`](patterns/ef-core) | ORM-first. Tracked entities and LINQ, with a small service over the model. |
+| **Layered** | [`patterns/layered`](patterns/layered) | Classic N-tier. Controllers, application service, repositories. |
+| **Vertical slice** | [`patterns/vertical-slice`](patterns/vertical-slice) | Feature folders. Each request owns its handler and data access. |
+| **Clean / hexagonal** | [`patterns/clean`](patterns/clean) | Dependency rule inward. Domain and use cases with replaceable adapters. |
+| **Tactical DDD** | [`patterns/ddd`](patterns/ddd) | Aggregates, value objects and domain events. Invariants live on the model. |
+| **CQRS** | [`patterns/cqrs`](patterns/cqrs) | Commands through the write model, queries through a denormalised read view. |
+| **Event sourcing** | [`patterns/event-sourcing`](patterns/event-sourcing) | Append-only event streams, rehydrated aggregates, disposable projections. |
+| **Modular monolith** | [`patterns/modular-monolith`](patterns/modular-monolith) | Bounded contexts with their own schemas, one deployable process. |
 
-| Desktop | Dark mode |
-| --- | --- |
-| [![Desktop UI in light mode](docs/screenshots/desktop-light.png)](docs/screenshots/desktop-light.png) | [![Desktop UI in dark mode](docs/screenshots/desktop-dark.png)](docs/screenshots/desktop-dark.png) |
+The detailed comparison — where the rules, reads and writes live — is in
+[`docs/PATTERNS.md`](docs/PATTERNS.md). The shared behaviour contract is in
+[`docs/CONTRACT.md`](docs/CONTRACT.md).
 
-<p align="center">
-  <a href="docs/screenshots/mobile-light.png">
-    <img src="docs/screenshots/mobile-light.png" alt="Mobile UI in light mode" width="320">
-  </a>
-</p>
+## Why one demo
 
-## Hard constraints
+A library is small enough to hold in your head and rich enough to expose real seams:
+eligibility, loan limits, due dates, fines, payment, concurrency and reporting. Keeping
+the UI, seed data and API fixed means the differences you see are architectural, not
+cosmetic.
 
-1. **No ORM, micro-ORM, or query builder.** Only `Microsoft.Data.SqlClient`.
-2. **Runtime data access is stored procedures only.** The C# contains `EXEC dbo.usp_*`
-   statements; it never selects, inserts, updates, or deletes a table.
-3. **Business rules live in the database.** Due dates, loan limits, fine rates, eligibility,
-   and fine payment are decided by T-SQL, not C#.
-4. **The app tier stays thin.** The procs return JSON; the API writes that JSON out.
-   Do not add DTOs that mirror the result sets.
-5. **Schema and procs are inlined SQL.** They live in
-   `src/SqlFirstLibrary.Web/Data/DatabaseBootstrapper.cs` as a C# raw string. The only
-   direct DDL/DML in the app is that bootstrap.
-6. **The demo runs with one command.** `dotnet run` starts SQL Server 2022 in a
-   Testcontainers container if no connection string is configured.
+The rules are identical in every folder:
+
+- an active member with fewer than three active loans and no fines may borrow;
+- borrowing sets a 14-day due date and takes the book off the shelf;
+- returning assesses `days late × $0.50` and puts the book back;
+- paying fines clears the member's balance;
+- an unpaid fine blocks new borrowing;
+- two active loans for the same book are impossible.
+
+## Run all ten
+
+Docker is required (the shared SQL Server 2022 container is started for you):
+
+```bash
+./scripts/run-all.sh
+# open http://localhost:5080
+```
+
+The script starts one SQL Server, then every pattern backend on its port, then the hub.
+Use the pattern selector in the masthead to switch backends. The UI reloads the library
+through the hub proxy, so there is no CORS and no second frontend to maintain.
+
+Stop the app processes:
+
+```bash
+./scripts/stop-all.sh
+# also stop SQL Server:
+./scripts/stop-all.sh --sql
+```
+
+Logs land in `.run/<slug>.log`.
+
+### Run one pattern on its own
+
+Every folder is a standalone .NET solution and still starts SQL Server on demand through
+Testcontainers if no connection string is configured.
+
+```bash
+dotnet run --project patterns/ddd/src/TheStacks.Ddd.Web
+# API on http://localhost:5087
+```
+
+To use the compose server instead:
+
+```bash
+export STACKS_CONNECTION_STRING="Server=localhost,1433;User Id=sa;Password=Stacks_demo_2026!;TrustServerCertificate=True;Encrypt=False"
+dotnet run --project patterns/ddd/src/TheStacks.Ddd.Web
+```
+
+Each pattern's README has its own run and test commands.
+
+## Develop
+
+Each pattern is deliberately independent: its own solution, projects, database, tests
+and package choices. Do not add cross-pattern project references. The shared pieces are
+the UI/hub, the contract, the seed rules, and the SQL Server test harness.
+
+```bash
+dotnet build patterns/sql-first/TheStacks.SqlFirst.slnx
+dotnet test  patterns/sql-first/TheStacks.SqlFirst.slnx
+```
+
+Run everything:
+
+```bash
+./scripts/verify.sh
+```
+
+The verification script starts the compose SQL Server, builds the hub, and runs every
+pattern solution against a real SQL Server. Tests reuse `STACKS_TEST_CONNECTION_STRING`
+when it is set; otherwise each test project starts one Testcontainers instance.
 
 ## Layout
 
 ```text
-SqlFirstLibrary.slnx
-PRODUCT.md                       UI point of view + design references
-DESIGN.md                        UI tokens, type and component rules
-docs/screenshots/                rendered UI evidence
-src/SqlFirstLibrary.Web/
-  Program.cs                     app startup, endpoint mapping, error mapping
-  Data/DatabaseBootstrapper.cs   inlined schema + function + procs + seed (done)
-  Data/DatabaseHost.cs           Testcontainers lifecycle + bootstrap (done)
-  Data/LibraryRepository.cs      ADO.NET calls to the procs (EXEC only)
-  wwwroot/index.html             single-page UI (vanilla JS/CSS)
-tests/SqlFirstLibrary.Tests/
-  MsSqlFixture.cs                one container per test run
-  LibraryRepositoryTests.cs      business-rule integration tests
+TheStacks.slnx                     hub, shared, and every pattern (generated after the merge)
+compose.yaml                       one SQL Server 2022 for the whole lab
+hub/TheStacks.Hub/                 shared UI + /api/patterns + /proxy/{slug}/...
+shared/TheStacks.Testing/          SQL Server fixture used by pattern tests
+patterns/sql-first/                each folder is a standalone solution
+patterns/dapper/
+patterns/ef-core/
+patterns/layered/
+patterns/vertical-slice/
+patterns/clean/
+patterns/ddd/
+patterns/cqrs/
+patterns/event-sourcing/
+patterns/modular-monolith/
+docs/CONTRACT.md                   exact API, JSON, errors and seed data
+docs/PATTERNS.md                   what each pattern demonstrates
+docs/screenshots/                  shared UI evidence
+PRODUCT.md                         product point of view and copy
+DESIGN.md                          design tokens and component rules
+scripts/                           run-all, stop-all, verify
 ```
 
-## Domain
+## The shared UI
 
-| Table | Purpose |
-| --- | --- |
-| `dbo.Members` | `MemberId`, `FullName`, `Email`, `IsActive`, `JoinedAt` |
-| `dbo.Books` | `BookId`, `Title`, `Author`, `Isbn`, `IsAvailable` |
-| `dbo.Loans` | `LoanId`, `MemberId`, `BookId`, `BorrowedAt`, `DueAt`, `ReturnedAt`, `FineAmount`, `FinePaid` |
-| `dbo.LibrarySettings` | single row: `LoanPeriodDays = 14`, `MaxActiveLoans = 3`, `DailyFineRate = 0.50` |
+One `wwwroot/index.html`, no build step, no CDN. It is intentionally the same page in
+every mode: reading-room green masthead, catalogue card, metric strip, catalogue grid,
+member register and loan ledger. The pattern selector changes the copy and the API base;
+the layout and design system stay put.
 
-Seed data: 8 books and 3 members (Ada and Grace active, Alan inactive).
+The UI reads `/api/patterns` from the hub for each pattern's headline, rules, schema,
+data-access summary, code sample and ledger note. The live database name comes from the
+selected backend's `/api/health`.
 
-### Business rules (implemented in SQL)
-
-- A member may borrow only if they exist, are active, have fewer than `MaxActiveLoans`
-  active loans, have no outstanding fines, and the book is available.
-- Borrowing sets `DueAt = now + LoanPeriodDays` and marks the book unavailable.
-- Returning sets `ReturnedAt`, marks the book available, and assesses
-  `DaysLate * DailyFineRate` (UTC days past due).
-- A zero fine is recorded as already paid.
-- `usp_PayMemberFines` marks all outstanding fines for a member paid and returns the total.
-- Borrowing is serialized with `UPDLOCK, HOLDLOCK`; a filtered unique index prevents two
-  active loans for the same book.
-- Error numbers: `50001` = business-rule violation (HTTP 400), `50002` = not found (HTTP 404).
-
-## API contract
-
-All success responses are the JSON produced by the proc (`application/json`), not reshaped
-by C#. Errors are `{ "error": "<message from SQL>" }`; malformed JSON bodies return
-`400` with `{ "error": "Invalid request body." }`.
-
-| Method | Route | Proc | Success |
-| --- | --- | --- | --- |
-| GET | `/api/books` | `dbo.usp_GetBooks` | 200, JSON array |
-| GET | `/api/members` | `dbo.usp_GetMembers` | 200, JSON array |
-| GET | `/api/loans?memberId=1` | `dbo.usp_GetLoans @MemberId` | 200, JSON array; omit `memberId` for all |
-| POST | `/api/loans` body `{ "memberId": 1, "bookId": 2 }` | `dbo.usp_BorrowBook` | 201, JSON object |
-| POST | `/api/loans/{loanId}/return` | `dbo.usp_ReturnBook` | 200, JSON object |
-| POST | `/api/members/{memberId}/pay-fines` | `dbo.usp_PayMemberFines` | 200, JSON object |
-| GET | `/api/health` | none | 200, `{ "status": "ok", "database": "LibraryDb" }` |
-| GET | `/` | none | static `wwwroot/index.html` |
-
-`LibraryRepository` should expose:
-
-```csharp
-Task<string> GetBooksAsync(CancellationToken ct = default);
-Task<string> GetMembersAsync(CancellationToken ct = default);
-Task<string> GetLoansAsync(int? memberId, CancellationToken ct = default);
-Task<string> BorrowBookAsync(int memberId, int bookId, CancellationToken ct = default);
-Task<string> ReturnBookAsync(int loanId, CancellationToken ct = default);
-Task<string> PayMemberFinesAsync(int memberId, CancellationToken ct = default);
-```
-
-Each method opens a `SqlConnection` from `DatabaseHost.ConnectionString`, uses
-`CommandType.Text` with inline `EXEC dbo.usp_... @Param` SQL, binds `SqlParameter`s, and
-returns the scalar JSON string (`"[]"` if a list proc returns null).
-
-## UI
-
-One `wwwroot/index.html`, no build step, no CDN:
-
-- reading-room green masthead with a stack mark, product name and live SQL Server status;
-- catalogue card in the hero with the live database, ruled schema facts and a stamped connection;
-- metric strip for books on the shelf, active loans, active members and outstanding fines;
-- catalogue grid: title/author/availability, member selector, Borrow action; on-loan cards show
-  the due date or lateness instead of an action;
-- member register: active loans, next due date, outstanding fines and Pay fines;
-- loan ledger: active and returned, All/Active/Returned filters, overdue stamp, Return action;
-- toast/banner for API errors (shows the SQL error message);
-- responsive and readable in light/dark mode, with a compact catalogue list on phones.
-
-The visual system is documented in [PRODUCT.md](PRODUCT.md) and [DESIGN.md](DESIGN.md). The seed is
-the green glass of a reading-room lamp; oxblood is reserved for overdue loans and unpaid fines.
-
-## Run
-
-Docker must be available. First run pulls `mcr.microsoft.com/mssql/server:2022-latest`
-if it is not already local.
-
-```bash
-dotnet run --project src/SqlFirstLibrary.Web
-# http://localhost:5080
-```
-
-Use an existing SQL Server instead of a container:
-
-```bash
-export LIBRARY_CONNECTION_STRING="Server=localhost,1433;User Id=sa;Password=Your_password123;TrustServerCertificate=True"
-dotnet run --project src/SqlFirstLibrary.Web
-```
-
-The bootstrap creates `LibraryDb` and is idempotent.
-
-## Test
-
-```bash
-dotnet test
-```
-
-`MsSqlFixture` starts **one** SQL Server container for the test run, bootstraps the same
-database, and exposes the connection string. Tests call `LibraryRepository` and assert on
-the returned JSON. Arrange extra members/books with direct SQL in the fixture helper; the
-repository under test must only use procs.
-
-Cover at least:
-
-- borrow happy path: loan JSON, book becomes unavailable;
-- second borrow of the same book fails with `50001`;
-- inactive member fails with `50001`;
-- fourth active loan fails with `50001`;
-- overdue return produces `DaysLate` and `FineAmount` (arrange by moving **both**
-  `BorrowedAt` and `DueAt` into the past with direct SQL; the
-  `DueAt > BorrowedAt` check constraint must hold);
-- unpaid fine blocks borrowing; paying fines clears it and borrowing succeeds;
-- unknown member/book/loan returns `50002`.
+The visual system is documented in [PRODUCT.md](PRODUCT.md) and [DESIGN.md](DESIGN.md).
 
 ## Definition of done
 
-- [x] `dotnet build` passes with no warnings.
-- [x] `dotnet test` passes against a real SQL Server container.
-- [x] `dotnet run` serves the UI at `http://localhost:5080`.
-- [x] Every runtime SQL statement is an `EXEC dbo.usp_*` call.
-- [x] Business rules are only in `DatabaseBootstrapper.cs` SQL.
-- [x] README and `AGENTS.md` stay accurate.
+- [x] The hub serves the shared UI and proxies all ten pattern slugs.
+- [x] SQL-first preserves its original stored-procedure behaviour.
+- [ ] Every pattern folder builds as its own solution.
+- [ ] Every pattern passes its integration tests against a real SQL Server.
+- [ ] Every pattern returns the exact contract, including PascalCase JSON and errors.
+- [ ] `./scripts/run-all.sh` starts the lab and the pattern selector switches cleanly.
+- [ ] README, `AGENTS.md`, `docs/CONTRACT.md` and `docs/PATTERNS.md` stay accurate.

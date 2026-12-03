@@ -1,52 +1,85 @@
 # Agent notes
 
-Read `README.md` first. This repo is a deliberate architecture demo, not a normal app.
+Read `README.md`, `docs/CONTRACT.md` and `docs/PATTERNS.md` first. This repo is a
+deliberate architecture comparison, not a normal app.
+
+## Shape
+
+- `hub/TheStacks.Hub` owns the shared UI and the `/proxy/{slug}/...` front door.
+- `patterns/<slug>/` is a standalone solution. It owns its projects, database, data
+  access, rules and tests.
+- `shared/TheStacks.Testing` is the one shared test helper.
+- `docs/CONTRACT.md` is the non-negotiable API and behaviour contract.
 
 ## Non-negotiables
 
-- No ORM, micro-ORM, or query builder. Use `Microsoft.Data.SqlClient` directly.
-- Runtime data access is stored procedures only: inline `EXEC dbo.usp_*` SQL with
-  `SqlParameter`s. No table access from C#.
-- Business rules stay in the T-SQL in
-  `src/SqlFirstLibrary.Web/Data/DatabaseBootstrapper.cs`. Do not move eligibility,
-  due-date, loan-limit, or fine logic into C#.
-- Procs return JSON. The API writes that JSON out; do not reshape it into DTOs.
-- Keep the app tier thin: bind, call, map `SqlException` 50001 -> 400 and 50002 -> 404.
-- The demo must start SQL Server on demand through `DatabaseHost`/Testcontainers when no
-  connection string is configured.
+- Every pattern implements the same routes, JSON property names, status codes, error
+  messages and seed data in `docs/CONTRACT.md`.
+- Success JSON is PascalCase. Set `JsonSerializerOptions.PropertyNamingPolicy = null`
+  or annotate DTOs. The shared UI depends on it.
+- Business-rule violations are 400, not-found is 404, malformed JSON is 400. Error
+  bodies are `{ "error": "<message>" }` with the documented messages.
+- Each pattern owns `Stacks<Pattern>` and creates it idempotently. Never read another
+  pattern's database or schema.
+- Each pattern keeps its own port from `docs/CONTRACT.md`.
+- Do not add project references across `patterns/*`. The shared pieces are the hub,
+  the testing helper, and the contract.
+- Do not change the hub, shared UI, contract, ports, database names or seed data from
+  inside a pattern task. Those are cross-cutting changes.
+- Package versions belong in `Directory.Packages.props`; use `PackageReference` without
+  a `Version`.
+- Tests run against a real SQL Server. `shared/TheStacks.Testing/SqlServerFixture.cs`
+  reuses `STACKS_TEST_CONNECTION_STRING` when set, otherwise starts Testcontainers.
 
-## Current state
+## Pattern-specific rules
 
-The implementation is complete: `Data/LibraryRepository.cs`, the endpoint mapping and
-error handling in `Program.cs`, the single-page UI in `wwwroot/index.html`, and the
-integration tests in `tests/SqlFirstLibrary.Tests` are all in place.
-
-The bootstrap remains the only place in the app that issues DDL/DML directly. Test
-fixtures may use direct SQL to arrange isolated data, but the repository under test
-still goes through procs only.
-
-Do not rewrite the database bootstrap unless you find a real SQL bug; if you change it,
-keep it idempotent and re-run the tests.
+- **sql-first**: no ORM, micro-ORM or query builder. Runtime data access is stored
+  procedures only (`EXEC dbo.usp_*` with `SqlParameter`s). Eligibility, due-date,
+  loan-limit and fine logic stay in the T-SQL bootstrap. The app tier binds and maps
+  errors; it does not reshape proc JSON.
+- **dapper**: Dapper only for data access; hand-written SQL in the repository. Lending
+  rules in the C# service. No EF Core and no stored procedures for the domain rules.
+- **ef-core**: EF Core is the data access. Keep it deliberately simple/anemic; a service
+  applies the rules. Do not turn this folder into the DDD folder.
+- **layered**: controllers → application service → repository interface → EF Core
+  implementation. The controller must not use `DbContext` directly.
+- **vertical-slice**: each feature folder owns its endpoint, handler, validation and
+  data access. No shared repository layer.
+- **clean**: dependencies point inward. Domain has no EF Core/ASP.NET references;
+  application use cases depend on ports; infrastructure implements the ports.
+- **ddd**: aggregates, entities, value objects and domain events own the invariants.
+  Persist whole aggregates through repositories. Do not put the rules in endpoints or
+  an anemic service.
+- **cqrs**: commands go through the write aggregate; queries bypass it and read a
+  view. No message broker. Keep the read model explicitly separate.
+- **event-sourcing**: append-only event stream is the source of truth; aggregates
+  rehydrate from events; read tables are projections. Do not update a loans table as
+  the primary write.
+- **modular-monolith**: Catalogue, Membership and Lending are modules with their own
+  schemas and narrow contracts in one process. Do not reach into another module's
+  tables.
 
 ## Verify before reporting done
 
+From the pattern folder:
+
 ```bash
-dotnet build
-dotnet test
-dotnet run --project src/SqlFirstLibrary.Web
+dotnet build <Pattern>.slnx
+dotnet test  <Pattern>.slnx
 ```
 
-Then exercise the API, for example:
+Then run the app on its port and exercise the API:
 
 ```bash
-curl -s localhost:5080/api/books
-curl -s localhost:5080/api/members
-curl -s -X POST localhost:5080/api/loans \
+curl -s localhost:<port>/api/health
+curl -s localhost:<port>/api/books
+curl -s localhost:<port>/api/members
+curl -s -X POST localhost:<port>/api/loans \
   -H 'content-type: application/json' \
   -d '{"memberId":1,"bookId":1}'
-curl -s -X POST localhost:5080/api/loans/1/return
-curl -s -X POST localhost:5080/api/members/1/pay-fines
+curl -s -X POST localhost:<port>/api/loans/1/return
+curl -s -X POST localhost:<port>/api/members/1/pay-fines
 ```
 
-Stop the app afterwards. Report what passed, the test count, and any deviations from the
-spec.
+Stop the app afterwards. Report what passed, the test count, the port, and any
+deviations from `docs/CONTRACT.md`.

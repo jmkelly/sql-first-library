@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Microsoft.Data.SqlClient;
 
-namespace SqlFirstLibrary.Web.Data;
+namespace TheStacks.SqlFirst.Web.Data;
 
 /// <summary>
 /// Creates the demo database from SQL that is inlined in this file.
@@ -10,7 +10,7 @@ namespace SqlFirstLibrary.Web.Data;
 /// </summary>
 public static partial class DatabaseBootstrapper
 {
-    public const string DatabaseName = "LibraryDb";
+    public const string DatabaseName = "StacksSqlFirst";
 
     public static async Task InitializeAsync(string adminConnectionString, CancellationToken cancellationToken = default)
     {

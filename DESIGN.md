@@ -118,11 +118,13 @@ card and the toast carry a shadow at rest; book cards gain the soft shadow on ho
 
 ## Layout signature
 
-A **reading-room band** at the top and bottom, a **numbered section rail** (`01 Catalogue`,
-`02 Members`, `03 Loan ledger`) with a hairline running to the controls, a 4px **book spine** on every
-catalogue card, and one **catalogue card** in the hero with ruled facts and a stamped live connection.
-The page is a desk: the masthead and footer are the green desk blotter; the paper between them holds
-the records.
+A **reading-room band** at the top and bottom, a **pattern selector** in the masthead, a
+**numbered section rail** (`01 Catalogue`, `02 Members`, `03 Loan ledger`) with a hairline
+running to the controls, a 4px **book spine** on every catalogue card, and one **catalogue
+card** in the hero with ruled facts and a stamped live connection. The page is a desk: the
+masthead and footer are the green desk blotter; the paper between them holds the records.
+The library layout never changes when the pattern changes; only the copy and the facts on
+the catalogue card do.
 
 At 1360px and wider the catalogue and the member register sit side by side (4 book columns, 344px
 register). From 1201–1359px they stay side by side with 3 book columns. At 1200px the workspace
@@ -131,11 +133,12 @@ and the ledger becomes labelled rows; at 560px the catalogue becomes a compact s
 
 ## Components
 
+- **Pattern selector:** a compact, pill-shaped native select in the masthead, before the live status. Mono uppercase label, transparent border, chevron on the right. It lists `Name · family`; choosing one updates the hero copy, catalogue facts, ledger note and footer, then reloads the same library through that backend. It is the only control that changes the architecture.
 - **Masthead:** deep green band, 40px stack mark in a bordered square, display-serif product name, mono sub-label, live status pill and one refresh icon button.
   ```html
   <a class="brand"><span class="brand-mark">…</span><span class="brand-text">…</span></a>
   ```
-- **Catalogue card:** surface card with a 3px green top edge, ruled facts and a rotated, stamped connection status. It is the only raised object above the fold.
+- **Catalogue card:** surface card with a 3px green top edge, ruled facts and a rotated, stamped connection status. It is the only raised object above the fold. Its engine, rules, schema and app-access facts plus the code sample and footnote are pattern-specific; the database name comes from the live backend.
   ```html
   <aside class="catalogue-card"><div class="catalogue-top">…</div><div class="catalogue-title">…</div><dl class="catalogue-facts">…</dl></aside>
   ```

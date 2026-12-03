@@ -1,8 +1,0 @@
-<Solution>
-  <Folder Name="/src/">
-    <Project Path="src/SqlFirstLibrary.Web/SqlFirstLibrary.Web.csproj" />
-  </Folder>
-  <Folder Name="/tests/">
-    <Project Path="tests/SqlFirstLibrary.Tests/SqlFirstLibrary.Tests.csproj" />
-  </Folder>
-</Solution>

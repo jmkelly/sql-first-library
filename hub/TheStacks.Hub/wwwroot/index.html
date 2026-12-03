@@ -3,10 +3,10 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="The Stacks: a SQL-first library catalogue where every rule lives in a stored procedure.">
+    <meta id="page-description" name="description" content="The Stacks: one library demo, ten architectures. The same catalogue, lending rules and API behind SQL-first, Dapper, EF Core, DDD, CQRS and more.">
     <meta name="theme-color" content="#072B20">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <title>The Stacks · SQL-first library</title>
+    <title>The Stacks · architecture patterns</title>
     <style>
         :root {
             color-scheme: light dark;
@@ -247,6 +247,49 @@
             align-items: center;
             gap: 12px;
             min-width: 0;
+        }
+
+        .pattern-select-wrap {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            min-width: 0;
+        }
+
+        .pattern-select {
+            appearance: none;
+            min-height: 36px;
+            max-width: 246px;
+            padding: 0 34px 0 14px;
+            border: 1px solid var(--masthead-rule);
+            border-radius: var(--radius-pill);
+            background: rgba(255, 255, 255, .03);
+            color: var(--masthead-ink);
+            font-family: var(--font-data);
+            font-size: .6rem;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background .16s ease, border-color .16s ease;
+        }
+
+        .pattern-select:hover {
+            background: rgba(255, 255, 255, .07);
+            border-color: rgba(255, 255, 255, .3);
+        }
+
+        .pattern-select option {
+            background: var(--masthead);
+            color: var(--masthead-ink);
+        }
+
+        .pattern-select-wrap .icon {
+            position: absolute;
+            right: 12px;
+            width: 12px;
+            height: 12px;
+            color: var(--masthead-muted);
+            pointer-events: none;
         }
 
         .status {
@@ -1383,6 +1426,14 @@
         }
 
         @media (max-width: 820px) {
+            .pattern-select {
+                max-width: 180px;
+            }
+
+            .status-db {
+                display: none;
+            }
+
             .hero {
                 grid-template-columns: 1fr;
                 align-items: start;
@@ -1545,17 +1596,22 @@
             }
 
             .brand-sub {
-                font-size: .5rem;
+                display: none;
             }
 
             .status {
-                min-height: 32px;
-                padding: 0 12px;
-                font-size: .64rem;
+                display: none;
             }
 
-            .status-db {
-                display: none;
+            .pattern-select {
+                max-width: min(150px, 32vw);
+                min-height: 32px;
+                padding: 0 28px 0 10px;
+                font-size: .52rem;
+            }
+
+            .pattern-select-wrap .icon {
+                right: 9px;
             }
 
             .hero h1 {
@@ -1740,11 +1796,15 @@
             </span>
             <span class="brand-text">
                 <span class="brand-name">The Stacks</span>
-                <span class="brand-sub">SQL-first library</span>
+                <span class="brand-sub" id="brand-sub">SQL-first library</span>
             </span>
         </a>
 
         <div class="masthead-actions">
+            <div class="pattern-select-wrap">
+                <select id="pattern-select" class="pattern-select" aria-label="Choose an architecture pattern"></select>
+                <svg class="icon" aria-hidden="true"><use href="#i-chevron"></use></svg>
+            </div>
             <span id="db-status" class="status" role="status" aria-live="polite">
                 <span class="dot" aria-hidden="true"></span>
                 <span class="status-label"><span id="db-status-text">Checking</span><span id="db-status-db" class="status-db"></span></span>
@@ -1760,20 +1820,20 @@
     <div class="shell">
         <section class="hero" aria-labelledby="page-title">
             <div class="hero-copy">
-                <h1 id="page-title">A library run by its <em>database.</em></h1>
-                <p class="hero-lede">
+                <h1 id="page-title"><span id="headline-text">A library run by its</span> <em id="headline-emphasis">database.</em></h1>
+                <p class="hero-lede" id="hero-lede">
                     Borrow, return, and settle fines. The rules that decide who may borrow, when a
                     book is due, and what a late return costs live in T-SQL. This page binds ids and
                     renders the JSON.
                 </p>
                 <p class="hero-meta" aria-label="Architecture">
-                    <span>C# minimal API</span>
-                    <span>Microsoft.Data.SqlClient</span>
-                    <span>SQL Server 2022</span>
+                    <span id="meta-family">Fat database</span>
+                    <span id="meta-access">Microsoft.Data.SqlClient</span>
+                    <span id="meta-engine">SQL Server 2022</span>
                 </p>
             </div>
 
-            <aside class="catalogue-card" aria-label="Database facts">
+            <aside class="catalogue-card" aria-label="Pattern facts">
                 <div class="catalogue-top">
                     <span class="micro-label">Catalogue card</span>
                     <span id="connection-pill" class="connection-pill">
@@ -1783,16 +1843,16 @@
                 </div>
                 <div class="catalogue-title">
                     <span>Database</span>
-                    <strong id="database-name">LibraryDb</strong>
+                    <strong id="database-name">StacksSqlFirst</strong>
                 </div>
                 <dl class="catalogue-facts">
-                    <div><dt>Engine</dt><dd>SQL Server 2022</dd></div>
-                    <div><dt>Rules</dt><dd>6 stored procedures</dd></div>
-                    <div><dt>Schema</dt><dd>4 tables · 1 function</dd></div>
-                    <div><dt>App access</dt><dd class="mono">EXEC dbo.usp_*</dd></div>
+                    <div><dt>Engine</dt><dd id="fact-engine">SQL Server 2022</dd></div>
+                    <div><dt>Rules</dt><dd id="fact-rules">6 stored procedures</dd></div>
+                    <div><dt>Schema</dt><dd id="fact-schema">4 tables · 1 function</dd></div>
+                    <div><dt>App access</dt><dd id="fact-access" class="mono">EXEC dbo.usp_*</dd></div>
                 </dl>
-                <code class="catalogue-code"><span>EXEC</span> dbo.usp_GetBooks;</code>
-                <p class="catalogue-foot">The page reads the proc's JSON as-is.</p>
+                <code class="catalogue-code" id="catalogue-code">EXEC dbo.usp_GetBooks;</code>
+                <p class="catalogue-foot" id="catalogue-foot">The page reads the proc's JSON as-is.</p>
             </aside>
         </section>
 
@@ -1860,7 +1920,7 @@
                 <span class="section-index" aria-hidden="true">03</span>
                 <div class="section-title">
                     <h2 id="loans-heading">Loan ledger</h2>
-                    <p>Every loan, newest first. Returns assess the fine in SQL.</p>
+                    <p id="ledger-note">Every loan, newest first. Returns assess the fine in SQL.</p>
                 </div>
                 <div class="filters" role="group" aria-label="Filter loans">
                     <button class="filter" type="button" data-filter="all" aria-pressed="true">All <span class="filter-count" id="count-all">0</span></button>
@@ -1896,8 +1956,8 @@
 <footer class="site-footer">
     <div class="shell footer-inner">
         <span class="footer-brand">The Stacks</span>
-        <span>C# binds · T-SQL decides · JSON rendered as-is</span>
-        <span>LibraryDb · SQL Server 2022</span>
+        <span id="footer-stance">C# binds · T-SQL decides · JSON rendered as-is</span>
+        <span id="footer-database">StacksSqlFirst · SQL Server 2022</span>
     </div>
 </footer>
 
@@ -1914,6 +1974,9 @@
         books: [],
         members: [],
         loans: [],
+        patterns: [],
+        pattern: 'sql-first',
+        patternInfo: null,
         selectedMemberId: null,
         loanFilter: 'all',
     };
@@ -1926,6 +1989,7 @@
     const databaseName = document.getElementById('database-name');
     const memberSelect = document.getElementById('member-select');
     const refreshButton = document.getElementById('refresh-button');
+    const patternSelect = document.getElementById('pattern-select');
 
     function el(tag, props = {}, ...children) {
         const node = document.createElement(tag);
@@ -1952,10 +2016,14 @@
         return svg;
     }
 
+    function apiUrl(path) {
+        return `/proxy/${encodeURIComponent(state.pattern)}${path}`;
+    }
+
     async function api(path, options = {}) {
         let response;
         try {
-            response = await fetch(path, options);
+            response = await fetch(apiUrl(path), options);
         } catch {
             throw new Error('The library API could not be reached.');
         }
@@ -1974,9 +2042,72 @@
         return response.json();
     }
 
+    function setText(id, value) {
+        const node = document.getElementById(id);
+        if (node && value) node.textContent = value;
+    }
+
+    function applyPattern(info) {
+        state.patternInfo = info;
+        document.title = `The Stacks · ${info.name}`;
+        document.getElementById('page-description').setAttribute(
+            'content',
+            `${info.name}: ${info.tagline} The same library demo, a different architecture.`);
+        setText('brand-sub', `${info.name} library`);
+        setText('headline-text', info.headline);
+        setText('headline-emphasis', info.headlineEmphasis);
+        setText('hero-lede', info.lede);
+        setText('meta-family', info.family);
+        setText('meta-access', info.dataAccess);
+        setText('meta-engine', info.engine);
+        setText('fact-engine', info.engine);
+        setText('fact-rules', info.rules);
+        setText('fact-schema', info.schema);
+        setText('fact-access', info.dataAccess);
+        setText('catalogue-foot', info.codeComment);
+        setText('ledger-note', info.ledgerNote);
+        setText('footer-stance', info.stance);
+        setText('toast-kicker', info.errorKicker);
+        document.getElementById('catalogue-code').textContent = info.code;
+        patternSelect.value = info.slug;
+    }
+
+    async function loadPatterns() {
+        try {
+            const response = await fetch('/api/patterns');
+            if (!response.ok) throw new Error('Pattern catalogue unavailable.');
+            state.patterns = await response.json();
+        } catch (error) {
+            state.patterns = [];
+            showToast(error.message);
+        }
+
+        patternSelect.replaceChildren();
+        for (const pattern of state.patterns) {
+            patternSelect.append(new Option(`${pattern.name} · ${pattern.family}`, pattern.slug));
+        }
+
+        const requested = new URLSearchParams(location.search).get('pattern');
+        const selected = state.patterns.find(pattern => pattern.slug === requested)
+            ?? state.patterns[0]
+            ?? null;
+
+        if (selected) {
+            state.pattern = selected.slug;
+            applyPattern(selected);
+        }
+
+        patternSelect.disabled = state.patterns.length === 0;
+    }
+
+    async function boot() {
+        await loadPatterns();
+        await refreshAll();
+    }
+
     async function loadHealth() {
         try {
-            const health = await api('/api/health');
+            const health = await api('/health');
             dbStatus.className = 'status ok';
             dbStatusText.textContent = 'Live';
             dbStatusDb.textContent = ` · ${health.database}`;
@@ -1984,11 +2115,13 @@
             connectionPill.className = 'connection-pill live';
             connectionLabel.textContent = 'Connected';
             databaseName.textContent = health.database;
+            document.getElementById('footer-database').textContent =
+                `${health.database} · ${state.patternInfo?.engine ?? 'SQL Server 2022'}`;
         } catch {
             dbStatus.className = 'status error';
             dbStatusText.textContent = 'Offline';
             dbStatusDb.textContent = '';
-            dbStatus.title = 'Database unavailable';
+            dbStatus.title = 'Backend unavailable';
             connectionPill.className = 'connection-pill error';
             connectionLabel.textContent = 'Offline';
         }
@@ -1997,9 +2130,9 @@
     async function loadAll() {
         try {
             const [books, members, loans] = await Promise.all([
-                api('/api/books'),
-                api('/api/members'),
-                api('/api/loans'),
+                api('/books'),
+                api('/members'),
+                api('/loans'),
             ]);
 
             state.books = books;
@@ -2366,7 +2499,7 @@
         }
 
         await runAction(button, 'Borrowing…', async () => {
-            const loan = await api('/api/loans', {
+            const loan = await api('/loans', {
                 method: 'POST',
                 headers: { 'content-type': 'application/json' },
                 body: JSON.stringify({
@@ -2382,7 +2515,7 @@
 
     async function returnLoan(loan, button) {
         await runAction(button, 'Returning…', async () => {
-            const result = await api(`/api/loans/${loan.LoanId}/return`, { method: 'POST' });
+            const result = await api(`/loans/${loan.LoanId}/return`, { method: 'POST' });
             const fine = Number(result.FineAmount);
             const message = fine > 0
                 ? `Returned “${loan.BookTitle}”. ${formatMoney(fine)} fine added for ${result.DaysLate} ${result.DaysLate === 1 ? 'day' : 'days'} late.`
@@ -2395,7 +2528,7 @@
 
     async function payFines(member, button) {
         await runAction(button, 'Paying…', async () => {
-            const result = await api(`/api/members/${member.MemberId}/pay-fines`, { method: 'POST' });
+            const result = await api(`/members/${member.MemberId}/pay-fines`, { method: 'POST' });
             showToast(`Paid ${formatMoney(result.AmountPaid)} for ${member.FullName}.`, 'success');
             await loadAll();
         });
@@ -2406,7 +2539,7 @@
     function showToast(message, tone = 'error') {
         const toast = document.getElementById('toast');
         document.getElementById('toast-kicker').textContent = tone === 'error'
-            ? 'Database error'
+            ? (state.patternInfo?.errorKicker ?? 'Request failed')
             : (tone === 'success' ? 'Recorded' : 'Fine assessed');
         document.getElementById('toast-message').textContent = message || 'Something went wrong.';
         toast.className = `toast show ${tone}`;
@@ -2459,11 +2592,21 @@
     document.getElementById('toast-close').addEventListener('click', hideToast);
     refreshButton.addEventListener('click', refreshAll);
 
+    patternSelect.addEventListener('change', async event => {
+        const selected = state.patterns.find(pattern => pattern.slug === event.target.value);
+        if (!selected) return;
+
+        state.pattern = selected.slug;
+        applyPattern(selected);
+        history.replaceState(null, '', `?pattern=${encodeURIComponent(selected.slug)}`);
+        await refreshAll();
+    });
+
     document.addEventListener('keydown', event => {
         if (event.key === 'Escape') hideToast();
     });
 
-    refreshAll();
+    boot();
 </script>
 </body>
 </html>
