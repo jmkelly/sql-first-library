@@ -45,6 +45,21 @@ The detailed comparison — where the rules, reads and writes live — is in
 [`docs/PATTERNS.md`](docs/PATTERNS.md). The shared behaviour contract is in
 [`docs/CONTRACT.md`](docs/CONTRACT.md).
 
+## Screenshots
+
+The same catalogue, with the pattern selector in the masthead. The screenshot state has
+Ada's returned-late fine and Grace's overdue loan, exactly as the demo seed describes.
+
+| Desktop | Dark mode |
+| --- | --- |
+| [![Desktop UI in light mode](docs/screenshots/desktop-light.png)](docs/screenshots/desktop-light.png) | [![Desktop UI in dark mode](docs/screenshots/desktop-dark.png)](docs/screenshots/desktop-dark.png) |
+
+<p align="center">
+  <a href="docs/screenshots/mobile-light.png">
+    <img src="docs/screenshots/mobile-light.png" alt="Mobile UI in light mode" width="320">
+  </a>
+</p>
+
 ## Why one demo
 
 A library is small enough to hold in your head and rich enough to expose real seams:
