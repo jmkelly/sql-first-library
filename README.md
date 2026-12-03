@@ -130,11 +130,14 @@ dotnet test  patterns/sql-first/TheStacks.SqlFirst.slnx
 Run everything:
 
 ```bash
+dotnet test TheStacks.slnx
+# or, with the hub smoke checks:
 ./scripts/verify.sh
 ```
 
-The verification script builds the hub and runs every pattern solution against temporary
-SQLite files. No Docker, no server, no Testcontainers.
+The root solution runs 261 tests across the ten patterns and the hub. The verification
+script also builds the hub and runs each pattern solution against temporary SQLite
+files. No Docker, no server, no Testcontainers.
 
 ## Layout
 
@@ -177,8 +180,8 @@ The visual system is documented in [PRODUCT.md](PRODUCT.md) and [DESIGN.md](DESI
 
 - [x] The hub serves the shared UI and proxies all ten pattern slugs.
 - [x] SQL-first keeps its lending rules in SQLite triggers and SQL views.
-- [ ] Every pattern folder builds as its own solution.
-- [ ] Every pattern passes its integration tests against a real SQLite file.
-- [ ] Every pattern returns the exact contract, including PascalCase JSON and errors.
-- [ ] `./scripts/run-all.sh` starts the lab and the pattern selector switches cleanly.
-- [ ] README, `AGENTS.md`, `docs/CONTRACT.md` and `docs/PATTERNS.md` stay accurate.
+- [x] Every pattern folder builds as its own solution.
+- [x] Every pattern passes its integration tests against a real SQLite file.
+- [x] Every pattern returns the exact contract, including PascalCase JSON and errors.
+- [x] `./scripts/run-all.sh` starts the lab and the pattern selector switches cleanly.
+- [x] README, `AGENTS.md`, `docs/CONTRACT.md` and `docs/PATTERNS.md` stay accurate.
