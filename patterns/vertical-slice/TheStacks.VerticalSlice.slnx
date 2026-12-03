@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TheStacks.VerticalSlice.Web/TheStacks.VerticalSlice.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TheStacks.VerticalSlice.Tests/TheStacks.VerticalSlice.Tests.csproj" />
+  </Folder>
+</Solution>
