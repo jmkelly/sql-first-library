@@ -95,7 +95,7 @@ Stop the app processes:
 ./scripts/stop-all.sh
 ```
 
-Logs land in `.run/<slug>.log`. SQLite files land in `.run/data/` by default.
+Logs land in `.run/<slug>.log`. SQLite files land in each app's data folder; apps that honor `STACKS_DB_DIR` use `.run/data`.
 
 ### Run one pattern on its own
 
@@ -139,7 +139,7 @@ SQLite files. No Docker, no server, no Testcontainers.
 ## Layout
 
 ```text
-TheStacks.slnx                     hub, shared, and every pattern (generated after the merge)
+TheStacks.slnx                     hub, shared, and every pattern
 hub/TheStacks.Hub/                 shared UI + /api/patterns + /proxy/{slug}/...
 shared/TheStacks.Testing/          disposable SQLite file for pattern tests
 patterns/sql-first/                each folder is a standalone solution
