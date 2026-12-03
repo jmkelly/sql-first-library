@@ -1,0 +1,5 @@
+# SQLite databases created while running the demo
+*.db
+*.db-shm
+*.db-wal
+data/
