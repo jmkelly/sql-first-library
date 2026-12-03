@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TheStacks.ModularMonolith.Catalog\TheStacks.ModularMonolith.Catalog.csproj" />
+    <ProjectReference Include="..\TheStacks.ModularMonolith.Membership\TheStacks.ModularMonolith.Membership.csproj" />
+    <ProjectReference Include="..\TheStacks.ModularMonolith.Lending\TheStacks.ModularMonolith.Lending.csproj" />
+  </ItemGroup>
+
+</Project>

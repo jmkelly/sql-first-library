@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TheStacks.ModularMonolith.Catalog/TheStacks.ModularMonolith.Catalog.csproj" />
+    <Project Path="src/TheStacks.ModularMonolith.Membership/TheStacks.ModularMonolith.Membership.csproj" />
+    <Project Path="src/TheStacks.ModularMonolith.Lending/TheStacks.ModularMonolith.Lending.csproj" />
+    <Project Path="src/TheStacks.ModularMonolith.Web/TheStacks.ModularMonolith.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TheStacks.ModularMonolith.Tests/TheStacks.ModularMonolith.Tests.csproj" />
+  </Folder>
+</Solution>
