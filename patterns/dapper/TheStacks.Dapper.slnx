@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TheStacks.Dapper.Web/TheStacks.Dapper.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TheStacks.Dapper.Tests/TheStacks.Dapper.Tests.csproj" />
+  </Folder>
+</Solution>
