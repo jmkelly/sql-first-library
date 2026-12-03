@@ -2068,6 +2068,8 @@
         setText('ledger-note', info.ledgerNote);
         setText('footer-stance', info.stance);
         setText('toast-kicker', info.errorKicker);
+        setText('database-name', info.database);
+        setText('footer-database', `${info.database} · ${info.engine}`);
         document.getElementById('catalogue-code').textContent = info.code;
         patternSelect.value = info.slug;
     }
@@ -2124,6 +2126,9 @@
             dbStatus.title = 'Backend unavailable';
             connectionPill.className = 'connection-pill error';
             connectionLabel.textContent = 'Offline';
+            databaseName.textContent = state.patternInfo?.database ?? '—';
+            document.getElementById('footer-database').textContent =
+                `${state.patternInfo?.database ?? '—'} · ${state.patternInfo?.engine ?? 'SQL Server 2022'}`;
         }
     }
 
