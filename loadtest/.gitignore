@@ -1,0 +1,4 @@
+.venv/
+.publish/
+results/
+__pycache__/

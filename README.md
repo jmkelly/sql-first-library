@@ -116,6 +116,22 @@ dotnet run --project patterns/ddd/src/TheStacks.Ddd.Web
 
 Each pattern's README has its own run and test commands.
 
+## Compare performance
+
+`loadtest/` drives the same Locust workload against every backend and writes a
+comparison report. It publishes each pattern in Release, gives it a fresh SQLite
+file and measures one pattern at a time.
+
+```bash
+./loadtest/run.sh --stop-demo
+# read loadtest/results/<timestamp>/summary.md
+```
+
+Two scenarios are measured: a read-only mix of the four routes the UI uses, and
+a borrow/return write loop. The hub is deliberately not in the path. See
+[`loadtest/README.md`](loadtest/README.md) for the workload, options and the
+fair-comparison caveats.
+
 ## Develop
 
 Each pattern is deliberately independent: its own solution, projects, SQLite file, tests
@@ -161,6 +177,7 @@ docs/screenshots/                  shared UI evidence
 PRODUCT.md                         product point of view and copy
 DESIGN.md                          design tokens and component rules
 scripts/                           run-all, stop-all, verify
+loadtest/                          Locust comparison harness and reports
 ```
 
 ## The shared UI
